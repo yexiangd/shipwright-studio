@@ -1,5 +1,5 @@
 {
-  "updated": "2026-11-28",
+  "updated": "2026-11-29",
   "ideas": [
     {
       "id": "idea-000a",
@@ -849,7 +849,9 @@
       "tagline": "Paste HTML, find every broken or suspicious link.",
       "priority": 46,
       "effort": "M",
-      "status": "todo"
+      "status": "done",
+      "url": "/lab/link-checker/",
+      "shipped": "2026-11-29"
     },
     {
       "id": "idea-070",
@@ -1207,7 +1209,9 @@
       "tagline": "Binaural beats and ambient drones for deep work.",
       "priority": 46,
       "effort": "S",
-      "status": "todo"
+      "status": "done",
+      "url": "/lab/focus-tones/",
+      "shipped": "2026-11-29"
     },
     {
       "id": "idea-101",

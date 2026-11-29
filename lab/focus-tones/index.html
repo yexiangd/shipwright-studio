@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Focus Tones · Shipwright Studio</title>
+<meta name="description" content="Free online binaural beats and ambient drone generator for deep work — pick a focus preset, set a session timer, and listen live in your browser.">
+<link rel="canonical" href="https://shipwright-studio.pages.dev/lab/focus-tones/">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebApplication","name":"Focus Tones","url":"https://shipwright-studio.pages.dev/lab/focus-tones/","description":"Focus Tones is a free online tool that generates binaural beats and ambient drones for deep work — two tones, one per ear, layered over a soft low drone, with a session timer, all synthesised live in your browser.","applicationCategory":"MultimediaApplication","operatingSystem":"Web","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}
+</script>
+<style>
+:root{--bg:#0a0c0f;--panel:#101318;--line:#1c2128;--txt:#e8e4da;--mut:#9aa3b2;--brass:#d2a24c}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--txt);font-family:Fraunces,Georgia,serif;line-height:1.65;padding:2rem 1.2rem 4rem;max-width:960px;margin:0 auto}
+a{color:var(--brass)}
+.nav{display:flex;gap:1.2rem;font-size:.85rem;margin-bottom:1.2rem;font-family:-apple-system,"Segoe UI",Inter,system-ui,sans-serif}
+.nav a{color:var(--mut);text-decoration:none}.nav a:hover{color:var(--brass)}
+.eyebrow{font-size:.75rem;letter-spacing:.22em;text-transform:uppercase;color:var(--mut);font-family:-apple-system,"Segoe UI",Inter,system-ui,sans-serif}
+h1{font-weight:600;font-size:clamp(2.1rem,5vw,3rem);margin:.5rem 0 .7rem}
+.define{color:var(--mut);max-width:46rem;margin-bottom:1.8rem}.define strong{color:var(--txt)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:1.4rem;margin-bottom:1.4rem}
+.cardlabel{font-size:.72rem;letter-spacing:.18em;text-transform:uppercase;color:var(--mut);margin-bottom:.8rem;font-family:-apple-system,"Segoe UI",Inter,system-ui,sans-serif}
+.ui{font-family:-apple-system,"Segoe UI",Inter,system-ui,sans-serif}
+.btn{font-size:.9rem;border:1px solid var(--line);background:transparent;color:var(--txt);border-radius:999px;padding:.5rem 1.1rem;cursor:pointer;font-family:-apple-system,"Segoe UI",Inter,system-ui,sans-serif}
+.btn:hover{border-color:var(--brass);color:var(--brass)}.btn.active{border-color:var(--brass);color:var(--brass);background:rgba(210,162,76,.12)}
+.btn.brass{border-color:var(--brass);color:var(--brass);font-size:1rem;padding:.7rem 1.6rem}
+.btn:disabled{opacity:.45;cursor:default}
+.btnrow{display:flex;gap:.6rem;flex-wrap:wrap;align-items:center}
+input[type=range]{width:100%;accent-color:var(--brass)}
+input[type=number]{background:#0d1014;border:1px solid var(--line);border-radius:8px;color:var(--txt);padding:.45rem .6rem;font-size:.95rem;width:5.5em;font-family:-apple-system,"Segoe UI",Inter,system-ui,sans-serif}
+.sliderrow{margin-bottom:1.2rem}
+.sliderrow:last-child{margin-bottom:0}
+.sliderrow label{display:flex;justify-content:space-between;font-size:.85rem;color:var(--mut);margin-bottom:.35rem}
+.sliderrow label b{color:var(--txt);font-weight:500}
+.readout{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:1.05rem;color:var(--brass);margin-top:1rem}
+.readout small{color:var(--mut);font-size:.8rem;display:block;margin-top:.15rem}
+#masterRow{display:flex;gap:1.2rem;align-items:center;flex-wrap:wrap}
+#elapsed,#remain{font-size:1.05rem;font-family:"JetBrains Mono",ui-monospace,monospace}
+#remain{color:var(--brass)}
+#statusLine{font-size:.85rem;color:var(--mut);min-height:1.4em;margin-top:1rem}
+.explain{font-size:.92rem;color:var(--mut)}.explain li{margin:.4rem 0}
+.switchrow{display:flex;gap:.8rem;align-items:center;margin-bottom:1rem}
+footer{margin-top:2.5rem;color:var(--mut);font-size:.85rem;font-family:-apple-system,"Segoe UI",Inter,system-ui,sans-serif}
+@media(max-width:640px){.btnrow .btn{flex:1 1 40%}}
+</style>
+</head>
+<body>
+<nav class="nav"><a href="/">Shipwright Studio</a><a href="/ideas/">Lab</a></nav>
+<p class="eyebrow">Lab — App</p>
+<h1>Focus Tones</h1>
+<p class="define"><strong>Focus Tones is a free online tool that</strong> generates binaural beats and ambient drones for deep work — two slightly different tones, one in each ear, layered over a soft low drone, with a session timer. Everything is synthesised live in your browser: no audio files, no account, nothing recorded.</p>
+
+<div class="card" id="masterCard">
+<p class="cardlabel">Master control</p>
+<div id="masterRow">
+<button class="btn brass" id="playBtn">▶ Start session</button>
+<div style="flex:1;min-width:180px"><label class="ui" style="font-size:.85rem;color:var(--mut)" for="masterVol">Master volume</label>
+<input type="range" id="masterVol" min="0" max="100" value="70"></div>
+<div class="ui"><span id="elapsed">00:00</span> elapsed</div>
+<div class="ui"><span id="remain"></span></div>
+</div>
+<p class="ui" id="statusLine">Pick a preset below, then press Start session. Press Space to pause or resume.</p>
+</div>
+
+<div class="card">
+<p class="cardlabel">Binaural beat</p>
+<div class="btnrow ui" style="margin-bottom:1.2rem">
+<button class="btn presetBtn active" data-preset="focus">Deep Focus · 10 Hz</button>
+<button class="btn presetBtn" data-preset="creative">Creative Flow · 6 Hz</button>
+<button class="btn presetBtn" data-preset="calm">Calm · 4 Hz</button>
+<button class="btn presetBtn" data-preset="alert">Alert · 18 Hz</button>
+</div>
+<div class="sliderrow">
+<label for="carrier"><span>Carrier frequency</span><b id="carrierVal">200 Hz</b></label>
+<input type="range" id="carrier" min="100" max="400" value="200">
+</div>
+<div class="sliderrow">
+<label for="beat"><span>Beat frequency</span><b id="beatVal">10 Hz · alpha</b></label>
+<input type="range" id="beat" min="1" max="30" value="10" step="0.5">
+</div>
+<div class="sliderrow">
+<label for="beatVol"><span>Binaural volume</span><b id="beatVolVal">80%</b></label>
+<input type="range" id="beatVol" min="0" max="100" value="80">
+</div>
+<p class="readout" id="freqReadout">Left 195.0 Hz · Right 205.0 Hz<small id="bandNote">Alpha band — the classic deep-work beat.</small></p>
+</div>
+
+<div class="card">
+<p class="cardlabel">Ambient drone</p>
+<div class="switchrow">
+<button class="btn" id="droneToggle">Drone: Off</button>
+<span class="ui" style="font-size:.85rem;color:var(--mut)">Two detuned low oscillators (55 Hz + 55.5 Hz) over a soft brown-noise bed.</span>
+</div>
+<div class="sliderrow">
+<label for="droneVol"><span>Drone volume</span><b id="droneVolVal">50%</b></label>
+<input type="range" id="droneVol" min="0" max="100" value="50">
+</div>
+</div>
+
+<div class="card">
+<p class="cardlabel">Session timer</p>
+<div class="btnrow ui">
+<span style="font-size:.85rem;color:var(--mut)">Length:</span>
+<button class="btn timerBtn active" data-min="25">25 min</button>
+<button class="btn timerBtn" data-min="50">50 min</button>
+<button class="btn timerBtn" data-min="90">90 min</button>
+<button class="btn timerBtn" data-min="0">Off</button>
+<label style="font-size:.85rem;color:var(--mut)" for="customMin">Custom (min):</label>
+<input type="number" id="customMin" min="1" max="180" value="25">
+</div>
+<p class="ui" style="font-size:.85rem;color:var(--mut);margin-top:.8rem">When the timer ends, the sound fades out gently over 10 seconds and a soft chime marks the end of your session.</p>
+</div>
+
+<div class="card">
+<p class="cardlabel">How it works</p>
+<ul class="explain">
+<li><strong style="color:var(--txt)">Binaural beats</strong> — two tones a few hertz apart, one in each ear. Your brain perceives the difference as a slow pulse. The carrier sets the pitch you hear; the beat sets the pulse rate.</li>
+<li><strong style="color:var(--txt)">Headphones required</strong> — the effect only works with stereo headphones, one tone per ear. On speakers the two tones simply mix into a single tone.</li>
+<li><strong style="color:var(--txt)">Honest note</strong> — claims that binaural beats improve focus or memory are not medically proven. Treat this as a pleasant sound bed for working, not a medical device.</li>
+<li><strong style="color:var(--txt)">Everything is live</strong> — every tone and the drone are synthesised with the Web Audio API in your browser. Nothing is streamed, downloaded, or recorded.</li>
+</ul>
+</div>
+
+<footer>Built by <a href="/">Shipwright Studio</a> · <a href="/ideas/">More Lab experiments</a></footer>
+
+<script>
+"use strict";
+// Pure functions below — also exercised by the node test; keep them dependency-free.
+// ==PURE==
+const PRESETS={
+  focus:{beat:10,band:"alpha",note:"Alpha band — the classic deep-work beat."},
+  creative:{beat:6,band:"theta",note:"Theta band — loose, associative, good for brainstorming."},
+  calm:{beat:4,band:"delta",note:"Delta band — slow and grounding, for unwinding."},
+  alert:{beat:18,band:"beta",note:"Beta band — a faster pulse for alert, task-switching work."}
+};
+function beatFreqs(carrier,beat){return {left:carrier-beat/2,right:carrier+beat/2};}
+function fmtTime(s){s=Math.max(0,Math.floor(s));return String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0");}
+function fadeAt(t,start,duration){if(t<=start)return 0;if(t>=start+duration)return 1;return (t-start)/duration;}
+function tickRemain(remain){return Math.max(0,remain-1);}
+function clampMinutes(m){m=Math.round(Number(m));if(!isFinite(m))return 25;return Math.min(180,Math.max(1,m));}
+// ==/PURE==
+
+const state={playing:false,carrier:200,beat:10,preset:"focus",droneOn:false,
+  beatVol:80,droneVol:50,timerMin:25,remain:0,elapsed:0};
+let ctx=null,master=null,binGain=null,droneGain=null,oscL=null,oscR=null,merger=null,
+    droneNodes=null,tickInt=null,fadeTimer=null;
+
+function ensureCtx(){
+  if(ctx)return;
+  ctx=new (window.AudioContext||window.webkitAudioContext)();
+  master=ctx.createGain();master.gain.value=document.getElementById("masterVol").value/100;
+  master.connect(ctx.destination);
+  binGain=ctx.createGain();binGain.gain.value=state.beatVol/100;
+  droneGain=ctx.createGain();droneGain.gain.value=state.droneOn?state.droneVol/100:0;
+  merger=ctx.createChannelMerger(2);
+  oscL=ctx.createOscillator();oscL.type="sine";
+  oscR=ctx.createOscillator();oscR.type="sine";
+  applyFreqs();
+  oscL.connect(merger,0,0);oscR.connect(merger,0,1);
+  merger.connect(binGain);binGain.connect(master);
+  droneGain.connect(master);
+  oscL.start();oscR.start();
+}
+function applyFreqs(){
+  const f=beatFreqs(state.carrier,state.beat);
+  if(oscL&&oscR&&ctx){oscL.frequency.setTargetAtTime(f.left,ctx.currentTime,0.03);oscR.frequency.setTargetAtTime(f.right,ctx.currentTime,0.03);}
+  document.getElementById("freqReadout").firstChild.textContent="Left "+f.left.toFixed(1)+" Hz · Right "+f.right.toFixed(1)+" Hz";
+}
+function makeBrownBuffer(){
+  const len=ctx.sampleRate*2,buf=ctx.createBuffer(1,len,ctx.sampleRate),d=buf.getChannelData(0);
+  let last=0;for(let i=0;i<len;i++){const w=Math.random()*2-1;last=(last+0.02*w)/1.02;d[i]=last*3.5;}
+  return buf;
+}
+function startDrone(){
+  const o1=ctx.createOscillator();o1.type="sine";o1.frequency.value=55;
+  const o2=ctx.createOscillator();o2.type="sine";o2.frequency.value=55.5;
+  const noise=ctx.createBufferSource();noise.buffer=makeBrownBuffer();noise.loop=true;
+  const lp=ctx.createBiquadFilter();lp.type="lowpass";lp.frequency.value=240;
+  const ng=ctx.createGain();ng.gain.value=0.5;
+  o1.connect(droneGain);o2.connect(droneGain);noise.connect(lp);lp.connect(ng);ng.connect(droneGain);
+  o1.start();o2.start();noise.start();
+  droneNodes={o1:o1,o2:o2,noise:noise};
+}
+function stopDrone(){
+  if(!droneNodes)return;
+  try{droneNodes.o1.stop();droneNodes.o2.stop();droneNodes.noise.stop();}catch(e){}
+  droneNodes=null;
+}
+function updateReadout(){
+  document.getElementById("carrierVal").textContent=state.carrier+" Hz";
+  const p=PRESETS[state.preset];
+  document.getElementById("beatVal").textContent=state.beat+" Hz · "+p.band;
+  document.getElementById("bandNote").textContent=p.note;
+  document.getElementById("beatVolVal").textContent=state.beatVol+"%";
+  document.getElementById("droneVolVal").textContent=state.droneVol+"%";
+  applyFreqs();
+}
+function setStatus(t){document.getElementById("statusLine").textContent=t;}
+function refreshPlayBtn(){
+  const b=document.getElementById("playBtn");
+  b.textContent=state.playing?"⏸ Pause":"▶ Start session";
+  if(state.playing)setStatus(state.remain>0?"Playing — "+fmtTime(state.remain)+" left in your session.":"Playing — no timer set.");
+}
+function startTicking(){
+  if(tickInt)return;
+  tickInt=setInterval(()=>{
+    state.elapsed++;
+    document.getElementById("elapsed").textContent=fmtTime(state.elapsed);
+    if(state.remain>0){
+      state.remain=tickRemain(state.remain);
+      document.getElementById("remain").textContent="⏱ "+fmtTime(state.remain)+" left";
+      if(state.remain===0)finishSession();
+    }
+  },1000);
+}
+function stopTicking(){if(tickInt){clearInterval(tickInt);tickInt=null;}}
+function finishSession(){
+  stopTicking();
+  setStatus("Time's up — fading out gently…");
+  if(master)master.gain.setTargetAtTime(0.0001,ctx.currentTime,2);
+  fadeTimer=setTimeout(()=>{
+    playChime();
+    if(ctx)ctx.suspend();
+    state.playing=false;
+    document.getElementById("remain").textContent="";
+    refreshPlayBtn();
+    setStatus("Session complete — nice work. Press Start session to go again.");
+  },10000);
+}
+function playChime(){
+  if(!ctx)return;
+  const t0=ctx.currentTime;
+  [[880,0],[660,0.9]].forEach(function(pair){
+    const o=ctx.createOscillator(),g=ctx.createGain();
+    o.type="sine";o.frequency.value=pair[0];
+    g.gain.setValueAtTime(0.0001,t0+pair[1]);
+    g.gain.exponentialRampToValueAtTime(0.15,t0+pair[1]+0.1);
+    g.gain.exponentialRampToValueAtTime(0.0001,t0+pair[1]+1.4);
+    o.connect(g);g.connect(ctx.destination);
+    o.start(t0+pair[1]);o.stop(t0+pair[1]+1.5);
+  });
+}
+function setTimer(min){
+  state.timerMin=min;state.remain=min*60;
+  document.getElementById("remain").textContent=min>0?"⏱ "+fmtTime(state.remain)+" left":"";
+  document.querySelectorAll(".timerBtn").forEach(x=>x.classList.toggle("active",Number(x.dataset.min)===min));
+  document.getElementById("customMin").value=min>0?min:25;
+}
+document.querySelectorAll(".presetBtn").forEach(b=>b.addEventListener("click",()=>{
+  state.preset=b.dataset.preset;state.beat=PRESETS[state.preset].beat;
+  document.getElementById("beat").value=state.beat;
+  document.querySelectorAll(".presetBtn").forEach(x=>x.classList.toggle("active",x===b));
+  updateReadout();
+}));
+document.getElementById("carrier").addEventListener("input",e=>{state.carrier=Number(e.target.value);updateReadout();});
+document.getElementById("beat").addEventListener("input",e=>{
+  state.beat=Number(e.target.value);
+  const match=Object.keys(PRESETS).find(k=>PRESETS[k].beat===state.beat);
+  if(match){state.preset=match;document.querySelectorAll(".presetBtn").forEach(x=>x.classList.toggle("active",x.dataset.preset===match));}
+  updateReadout();
+});
+document.getElementById("beatVol").addEventListener("input",e=>{
+  state.beatVol=Number(e.target.value);updateReadout();
+  if(binGain)binGain.gain.setTargetAtTime(state.beatVol/100,ctx.currentTime,0.05);
+});
+document.getElementById("droneVol").addEventListener("input",e=>{
+  state.droneVol=Number(e.target.value);updateReadout();
+  if(droneGain)droneGain.gain.setTargetAtTime(state.droneOn?state.droneVol/100:0,ctx.currentTime,0.05);
+});
+document.getElementById("droneToggle").addEventListener("click",()=>{
+  state.droneOn=!state.droneOn;
+  document.getElementById("droneToggle").textContent=state.droneOn?"Drone: On":"Drone: Off";
+  document.getElementById("droneToggle").classList.toggle("active",state.droneOn);
+  if(state.droneOn&&state.playing){ensureCtx();startDrone();}
+  if(!state.droneOn)stopDrone();
+  if(droneGain&&ctx)droneGain.gain.setTargetAtTime(state.droneOn?state.droneVol/100:0,ctx.currentTime,0.05);
+});
+document.querySelectorAll(".timerBtn").forEach(b=>b.addEventListener("click",()=>setTimer(Number(b.dataset.min))));
+document.getElementById("customMin").addEventListener("change",e=>{
+  const m=clampMinutes(e.target.value);
+  e.target.value=m;setTimer(m);
+});
+document.getElementById("masterVol").addEventListener("input",e=>{
+  if(master)master.gain.setTargetAtTime(e.target.value/100,ctx.currentTime,0.05);
+});
+document.getElementById("playBtn").addEventListener("click",()=>{
+  if(!window.AudioContext&&!window.webkitAudioContext){
+    setStatus("Sorry — this browser doesn't support the Web Audio API, so Focus Tones can't play here.");
+    return;
+  }
+  ensureCtx();
+  if(fadeTimer){clearTimeout(fadeTimer);fadeTimer=null;}
+  if(!state.playing){
+    ctx.resume();
+    if(master)master.gain.setTargetAtTime(document.getElementById("masterVol").value/100,ctx.currentTime,0.1);
+    if(state.droneOn&&!droneNodes)startDrone();
+    if(state.timerMin>0&&state.remain===0)state.remain=state.timerMin*60;
+    state.playing=true;startTicking();
+  }else{
+    ctx.suspend();state.playing=false;stopTicking();
+    setStatus("Paused — press Start session or Space to resume.");
+  }
+  refreshPlayBtn();
+});
+document.addEventListener("keydown",e=>{
+  if(e.code==="Space"&&!(e.target instanceof HTMLInputElement)&&!(e.target instanceof HTMLButtonElement)){
+    e.preventDefault();document.getElementById("playBtn").click();
+  }
+});
+setTimer(25);
+updateReadout();
+refreshPlayBtn();
+</script>
+</body>
+</html>

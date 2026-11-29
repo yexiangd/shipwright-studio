@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Link Checker · Shipwright Studio</title>
+<meta name="description" content="Free online link checker — paste HTML or a list of URLs and find broken, suspicious, duplicate and local links, all checked in your browser.">
+<link rel="canonical" href="https://shipwright-studio.pages.dev/lab/link-checker/">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebApplication","name":"Link Checker","url":"https://shipwright-studio.pages.dev/lab/link-checker/","description":"Link Checker is a free online tool that scans pasted HTML or a list of URLs and reports every link as OK, suspicious, broken-looking or local, entirely in the browser.","applicationCategory":"UtilitiesApplication","operatingSystem":"Web","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}
+</script>
+<style>
+:root{--bg:#0a0c0f;--panel:#101318;--line:#1c2128;--txt:#e8e4da;--mut:#9aa3b2;--brass:#d2a24c;--ok:#5cb85c;--bad:#e06c5a;--loc:#7aa2c4}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--txt);font-family:Fraunces,Georgia,serif;line-height:1.65;padding:2rem 1.2rem 4rem;max-width:960px;margin:0 auto}
+a{color:var(--brass)}
+.nav{display:flex;gap:1.2rem;font-size:.85rem;margin-bottom:1.2rem;font-family:-apple-system,"Segoe UI",Inter,system-ui,sans-serif}
+.nav a{color:var(--mut);text-decoration:none}.nav a:hover{color:var(--brass)}
+.eyebrow{font-size:.75rem;letter-spacing:.22em;text-transform:uppercase;color:var(--mut);font-family:-apple-system,"Segoe UI",Inter,system-ui,sans-serif}
+h1{font-weight:600;font-size:clamp(2.1rem,5vw,3rem);margin:.5rem 0 .7rem}
+.define{color:var(--mut);max-width:46rem;margin-bottom:1.8rem}.define strong{color:var(--txt)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:1.4rem;margin-bottom:1.4rem}
+.cardlabel{font-size:.72rem;letter-spacing:.18em;text-transform:uppercase;color:var(--mut);margin-bottom:.8rem;font-family:-apple-system,"Segoe UI",Inter,system-ui,sans-serif}
+.ui{font-family:-apple-system,"Segoe UI",Inter,system-ui,sans-serif}
+textarea{width:100%;min-height:180px;background:#08090c;color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:.9rem;font-family:"JetBrains Mono",ui-monospace,monospace;font-size:.85rem;line-height:1.5;resize:vertical}
+textarea:focus{outline:1px solid var(--brass)}
+.hint{font-size:.85rem;color:var(--mut);margin-top:.6rem}
+.btn{font-size:.9rem;border:1px solid var(--line);background:transparent;color:var(--txt);border-radius:999px;padding:.5rem 1.1rem;cursor:pointer;font-family:-apple-system,"Segoe UI",Inter,system-ui,sans-serif}
+.btn:hover{border-color:var(--brass);color:var(--brass)}.btn.active{border-color:var(--brass);color:var(--brass);background:rgba(210,162,76,.12)}
+.btn.brass{border-color:var(--brass);color:var(--brass);font-size:1rem;padding:.7rem 1.6rem}
+.btn:disabled{opacity:.45;cursor:default}
+.btnrow{display:flex;gap:.6rem;flex-wrap:wrap;align-items:center}
+.chips{display:flex;gap:.5rem;flex-wrap:wrap}
+.chip{font-size:.85rem;border:1px solid var(--line);background:#0d1014;color:var(--txt);border-radius:999px;padding:.45rem .95rem;cursor:pointer;font-family:-apple-system,"Segoe UI",Inter,system-ui,sans-serif}
+.chip:hover{border-color:var(--brass)}
+.chip.active{border-color:var(--brass);color:var(--brass);background:rgba(210,162,76,.12)}
+.chip b{font-weight:600}
+.dot{display:inline-block;width:.55em;height:.55em;border-radius:50%;margin-right:.35em;vertical-align:baseline}
+.dot.ok{background:var(--ok)}.dot.suspicious{background:var(--brass)}.dot.broken{background:var(--bad)}.dot.local{background:var(--loc)}.dot.other{background:var(--mut)}
+.tablewrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:.88rem;font-family:-apple-system,"Segoe UI",Inter,system-ui,sans-serif;min-width:640px}
+th,td{text-align:left;padding:.6rem .7rem;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--mut);font-size:.75rem;letter-spacing:.12em;text-transform:uppercase}
+td.url{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:.82rem;word-break:break-all}
+.badge{display:inline-block;font-size:.75rem;font-weight:600;border-radius:999px;padding:.15rem .6rem;white-space:nowrap}
+.badge.ok{color:var(--ok);border:1px solid var(--ok)}
+.badge.suspicious{color:var(--brass);border:1px solid var(--brass)}
+.badge.broken{color:var(--bad);border:1px solid var(--bad)}
+.badge.local{color:var(--loc);border:1px solid var(--loc)}
+.badge.other{color:var(--mut);border:1px solid var(--mut)}
+.tag{display:inline-block;font-size:.75rem;color:var(--mut);border:1px solid var(--line);border-radius:999px;padding:.05rem .5rem;margin:.1rem .15rem .1rem 0;white-space:nowrap}
+.livestat{font-size:.8rem;white-space:nowrap}
+.livestat.ok{color:var(--ok)}.livestat.bad{color:var(--bad)}.livestat.mut{color:var(--mut)}
+.mini{font-size:.8rem;padding:.3rem .8rem}
+.empty{color:var(--mut);font-size:.95rem;padding:.6rem 0}
+.explain{font-size:.92rem;color:var(--mut)}.explain li{margin:.4rem 0}
+footer{margin-top:2.5rem;color:var(--mut);font-size:.85rem;font-family:-apple-system,"Segoe UI",Inter,system-ui,sans-serif}
+@media(max-width:640px){.card{padding:1rem}}
+</style>
+</head>
+<body>
+<nav class="nav"><a href="/">Shipwright Studio</a><a href="/ideas/">Lab</a></nav>
+<p class="eyebrow">Lab · App</p>
+<h1>Link Checker</h1>
+<p class="define"><strong>Link Checker is a free online tool that</strong> scans pasted HTML or a list of URLs and reports every link as OK, suspicious, broken-looking or local — entirely in your browser, with nothing uploaded or sent anywhere.</p>
+
+<div class="card">
+<p class="cardlabel">Paste HTML or URLs</p>
+<label class="ui" for="input" style="position:absolute;left:-9999px">Paste HTML or URLs</label>
+<textarea id="input" placeholder="Paste HTML here, or one URL per line…&#10;&#10;&lt;a href=&quot;https://example.com&quot;&gt;Example&lt;/a&gt;&#10;https://example.com/pricing?utm_source=newsletter"></textarea>
+<p class="hint ui" id="modeHint">Auto-detect: HTML with &lt;a&gt; tags is scanned for hrefs; otherwise each line is treated as a URL.</p>
+<div class="btnrow" style="margin-top:1rem">
+<button class="btn brass" id="checkBtn">Check links</button>
+<button class="btn" id="sampleBtn">Load sample HTML</button>
+<button class="btn" id="clearBtn">Clear</button>
+</div>
+<p class="hint ui" id="inputMsg" role="status"></p>
+</div>
+
+<div class="card" id="summaryCard" hidden>
+<p class="cardlabel">Summary</p>
+<div class="chips" id="summaryChips"></div>
+<p class="hint ui" id="summaryNote" style="margin-top:.8rem"></p>
+</div>
+
+<div class="card" id="resultsCard" hidden>
+<p class="cardlabel">Results</p>
+<div class="chips" id="filterChips" style="margin-bottom:1rem"></div>
+<div class="tablewrap">
+<table>
+<thead><tr><th>Verdict</th><th>Link</th><th>Why</th><th>Live</th><th></th></tr></thead>
+<tbody id="resultsBody"></tbody>
+</table>
+</div>
+<div class="btnrow" style="margin-top:1rem">
+<button class="btn" id="checkAllBtn">Check all live</button>
+<span class="hint ui" id="liveNote">Live checks try a real request from your browser. See the limits note below before trusting the result.</span>
+</div>
+<p class="empty" id="emptyMsg" hidden>No links match this filter.</p>
+</div>
+
+<div class="card">
+<p class="cardlabel">What this check can and cannot prove</p>
+<ul class="explain">
+<li><strong style="color:var(--txt)">It can</strong> catch malformed URLs, dangerous schemes like <code>javascript:</code>, plain-HTTP links, IP-address hosts, punycode lookalikes, URL shorteners, tracking parameters, empty links and duplicates — all without sending anything anywhere.</li>
+<li><strong style="color:var(--txt)">It cannot</strong> see real HTTP status codes. Browsers hide cross-origin responses (CORS), so a live check can only tell you "the request went through" or "it failed outright". A page can still be a 404 behind a "reachable" result, and a "reachable" result says nothing about where a redirect lands.</li>
+<li><strong style="color:var(--txt)">Local links</strong> (anchors like <code>#section</code> and relative paths like <code>/about</code>) are reported, not judged — they only make sense on the site they belong to.</li>
+<li>Nothing you paste leaves this page. Extraction and classification run entirely in your browser.</li>
+</ul>
+</div>
+
+<footer>Built by <a href="/">Shipwright Studio</a> · <a href="/ideas/">More Lab experiments</a></footer>
+
+<script>
+"use strict";
+/* ---- Pure logic (also exercised by node tests) ---- */
+const SHORTENERS=new Set(["bit.ly","tinyurl.com","t.co","goo.gl","ow.ly","is.gd","buff.ly","rb.gy","cutt.ly","shorte.st","adf.ly","rebrand.ly","s.id","lnkd.in"]);
+const TRACKING_KEYS=new Set(["fbclid","gclid","gclsrc","msclkid","mc_cid","mc_eid","igshid","_ga","yclid","dclid"]);
+const DANGEROUS_SCHEMES=new Set(["javascript:","data:","vbscript:"]);
+const OTHER_SCHEMES=new Set(["tel:","ftp:"]);
+
+function isIpHost(host){
+  return /^(?:\d{1,3}\.){3}\d{1,3}$/.test(host)||host.indexOf(":")!==-1;
+}
+
+function extractLinks(input){
+  const links=[];
+  const hasAnchor=/<a\b/i.test(input);
+  if(hasAnchor){
+    const re=/<a\b[^>]*?\bhref\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))[^>]*>([\s\S]*?)<\/a\s*>/gi;
+    let m;
+    while((m=re.exec(input))!==null){
+      const raw=(m[1]!==undefined?m[1]:(m[2]!==undefined?m[2]:m[3]));
+      const text=(m[4]||"").replace(/<[^>]*>/g,"").trim().slice(0,80);
+      links.push({url:raw,text:text,line:lineOf(input,m.index)});
+    }
+    // <a> tags without a closing </a> or without href at all are not links;
+    // but an <a href> whose tag never closes still counts — catch it.
+    const openRe=/<a\b[^>]*?\bhref\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))[^>]*>/gi;
+    const seen=new Set(links.map(function(l){return l.url+"|"+l.line;}));
+    let m2;
+    while((m2=openRe.exec(input))!==null){
+      const raw=(m2[1]!==undefined?m2[1]:(m2[2]!==undefined?m2[2]:m2[3]));
+      const key=raw+"|"+lineOf(input,m2.index);
+      if(!seen.has(key)){
+        links.push({url:raw,text:"",line:lineOf(input,m2.index)});
+        seen.add(key);
+      }
+    }
+    return links;
+  }
+  // URL-list / plain-text mode: one link per non-empty line, plus bare URLs.
+  const lines=input.split(/\r?\n/);
+  lines.forEach(function(line,idx){
+    const trimmed=line.trim();
+    if(!trimmed)return;
+    if(/^(https?:\/\/|ftp:\/\/|tel:|[a-z][a-z0-9+.-]*:)/i.test(trimmed)||trimmed.indexOf("#")===0||trimmed.indexOf("/")===0){
+      links.push({url:trimmed.split(/\s+/)[0],text:"",line:idx+1});
+    }else{
+      const bare=trimmed.match(/https?:\/\/[^\s<>"']+/gi);
+      if(bare)bare.forEach(function(u){links.push({url:u,text:"",line:idx+1});});
+    }
+  });
+  return links;
+}
+function lineOf(input,idx){
+  return input.slice(0,idx).split("\n").length;
+}
+
+function classifyLink(raw){
+  const value=(raw||"").trim();
+  if(value==="")return{verdict:"broken",reasons:["Empty href"]};
+  const schemeMatch=value.match(/^([a-zA-Z][a-zA-Z0-9+.-]*):/);
+  const scheme=schemeMatch?schemeMatch[1].toLowerCase()+":":null;
+  if(scheme&&DANGEROUS_SCHEMES.has(scheme))return{verdict:"broken",reasons:["Dangerous scheme ("+scheme.replace(":","")+":)"]};
+  if(value.charAt(0)==="#")return{verdict:"local",reasons:["Anchor-only link"]};
+  if(scheme&&OTHER_SCHEMES.has(scheme))return{verdict:"other",reasons:["Non-web scheme ("+scheme.replace(":","")+":)"]};
+  if(!scheme){
+    if(value.indexOf("//")===0)return{verdict:"local",reasons:["Protocol-relative link"]};
+    return{verdict:"local",reasons:["Relative link"]};
+  }
+  if(scheme!=="http:"&&scheme!=="https:")return{verdict:"other",reasons:["Unusual scheme ("+scheme.replace(":","")+":)"]};
+  let u;
+  try{u=new URL(value);}catch(e){return{verdict:"broken",reasons:["Invalid URL"] };}
+  const reasons=[];
+  const host=u.hostname.toLowerCase();
+  if(isIpHost(host))reasons.push("IP-address host");
+  if(host.indexOf("xn--")!==-1)reasons.push("Punycode host (possible lookalike)");
+  if(SHORTENERS.has(host)||SHORTENERS.has(host.replace(/^www\./,"")))reasons.push("URL shortener");
+  if(scheme==="http:")reasons.push("Not HTTPS");
+  const params=[];
+  u.searchParams.forEach(function(_v,k){
+    if(k.toLowerCase().indexOf("utm_")===0||TRACKING_KEYS.has(k.toLowerCase()))params.push(k);
+  });
+  if(params.length)reasons.push("Tracking params ("+params.join(", ")+")");
+  if(reasons.length)return{verdict:"suspicious",reasons:reasons};
+  return{verdict:"ok",reasons:["Well-formed HTTPS link"]};
+}
+
+function analyse(input){
+  const raw=extractLinks(input);
+  const counts={};
+  raw.forEach(function(l){
+    const c=classifyLink(l.url);
+    l.verdict=c.verdict;l.reasons=c.reasons;
+    counts[l.url]=(counts[l.url]||0)+1;
+  });
+  raw.forEach(function(l){l.occurrences=counts[l.url];l.duplicate=counts[l.url]>1;});
+  const summary={total:raw.length,unique:Object.keys(counts).length,ok:0,suspicious:0,broken:0,local:0,other:0,duplicates:0};
+  raw.forEach(function(l){
+    summary[l.verdict]=(summary[l.verdict]||0)+1;
+    if(l.duplicate)summary.duplicates++;
+  });
+  return{links:raw,summary:summary};
+}
+
+const SAMPLE_HTML=[
+'<!DOCTYPE html>',
+'<html><head><title>Sample page</title></head><body>',
+'<nav>',
+'  <a href="https://example.com/">Home</a>',
+'  <a href="https://example.com/pricing?utm_source=newsletter&utm_medium=email">Pricing (tracked)</a>',
+'  <a href="http://example.com/old-page">Old page (plain HTTP)</a>',
+'  <a href="https://bit.ly/3abcXYZ">Shortened link</a>',
+'  <a href="https://192.168.0.10/admin">IP address host</a>',
+'  <a href="https://xn--pple-43d.example.com/">Punycode lookalike</a>',
+'  <a href="javascript:alert(\'hi\')">Dangerous scheme</a>',
+'  <a href="">Empty link</a>',
+'  <a href="#features">Jump to features</a>',
+'  <a href="/about">Relative link</a>',
+'  <a href="https://example.com/">Home again (duplicate)</a>',
+'  <a href="tel:+15551234567">Call us</a>',
+'</nav>',
+'</body></html>'
+].join("\n");
+
+if(typeof module!=="undefined"&&module.exports){
+  module.exports={extractLinks:extractLinks,classifyLink:classifyLink,analyse:analyse,SAMPLE_HTML:SAMPLE_HTML};
+}
+
+/* ---- Browser UI ---- */
+if(typeof document!=="undefined"){
+  const $=function(id){return document.getElementById(id);};
+  let current=null,filter="all";
+  const VERDICT_LABEL={ok:"OK",suspicious:"Suspicious",broken:"Broken",local:"Local",other:"Other"};
+
+  function verdictBadge(v){
+    const s=document.createElement("span");
+    s.className="badge "+v;s.textContent=VERDICT_LABEL[v]||v;
+    return s;
+  }
+  function renderSummary(){
+    const s=current.summary,chips=$("summaryChips");chips.innerHTML="";
+    const defs=[
+      ["total","Total links",null],["unique","Unique",null],
+      ["ok","OK","ok"],["suspicious","Suspicious","suspicious"],
+      ["broken","Broken","broken"],["local","Local","local"],["other","Other","other"]
+    ];
+    defs.forEach(function(d){
+      const c=document.createElement("button");
+      c.className="chip"+(filter===d[2]?" active":"");
+      c.innerHTML='<span class="dot '+(d[2]||"")+'"></span>'+d[1]+' <b>'+s[d[0]]+'</b>';
+      if(d[2])c.addEventListener("click",function(){filter=d[2];renderSummary();renderResults();});
+      chips.appendChild(c);
+    });
+    if(s.duplicates>0){
+      const d=document.createElement("button");
+      d.className="chip"+(filter==="duplicates"?" active":"");
+      d.innerHTML='Duplicates <b>'+s.duplicates+'</b>';
+      d.addEventListener("click",function(){filter="duplicates";renderSummary();renderResults();});
+      chips.appendChild(d);
+    }
+    $("summaryNote").textContent=s.total===0?"No links found.":
+      s.broken>0?s.broken+" link"+(s.broken>1?"s":"")+" look broken — fix those first.":
+      s.suspicious>0?s.suspicious+" suspicious link"+(s.suspicious>1?"s":"")+" worth a look before publishing.":
+      "All links look clean.";
+  }
+  function renderResults(){
+    const body=$("resultsBody");body.innerHTML="";
+    const rows=current.links.filter(function(l){
+      if(filter==="all")return true;
+      if(filter==="duplicates")return l.duplicate;
+      return l.verdict===filter;
+    });
+    $("emptyMsg").hidden=rows.length>0;
+    rows.forEach(function(l,idx){
+      const tr=document.createElement("tr");
+      const tdV=document.createElement("td");tdV.appendChild(verdictBadge(l.verdict));tr.appendChild(tdV);
+      const tdU=document.createElement("td");tdU.className="url";
+      const shown=l.url||"(empty)";
+      tdU.textContent=shown.length>90?shown.slice(0,90)+"…":shown;
+      tdU.title=l.url;
+      if(l.text){const t=document.createElement("div");t.style.cssText="color:var(--mut);font-size:.8rem";t.textContent="“"+l.text+"”";tdU.appendChild(t);}
+      if(l.duplicate){const d=document.createElement("div");d.style.cssText="color:var(--brass);font-size:.8rem";d.textContent="Duplicate — appears "+l.occurrences+"×";tdU.appendChild(d);}
+      tr.appendChild(tdU);
+      const tdR=document.createElement("td");
+      l.reasons.forEach(function(r){const tag=document.createElement("span");tag.className="tag";tag.textContent=r;tdR.appendChild(tag);});
+      tr.appendChild(tdR);
+      const tdL=document.createElement("td");
+      const live=document.createElement("span");live.className="livestat mut";live.textContent="—";
+      tdL.appendChild(live);
+      if(l.verdict==="ok"||l.verdict==="suspicious"){
+        const b=document.createElement("button");b.className="btn mini";b.textContent="Check live";
+        b.addEventListener("click",function(){checkLive(l.url,live,b);});
+        tdL.appendChild(document.createTextNode(" "));tdL.appendChild(b);
+      }
+      tr.appendChild(tdL);
+      const tdC=document.createElement("td");
+      const copy=document.createElement("button");copy.className="btn mini";copy.textContent="Copy";
+      copy.addEventListener("click",function(){
+        const done=function(){copy.textContent="Copied";setTimeout(function(){copy.textContent="Copy";},1200);};
+        if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(l.url).then(done,function(){fallbackCopy(l.url);done();});}
+        else{fallbackCopy(l.url);done();}
+      });
+      tdC.appendChild(copy);tr.appendChild(tdC);
+      body.appendChild(tr);
+    });
+  }
+  function fallbackCopy(text){
+    const ta=document.createElement("textarea");ta.value=text;ta.style.position="fixed";ta.style.opacity="0";
+    document.body.appendChild(ta);ta.select();
+    try{document.execCommand("copy");}catch(e){}
+    document.body.removeChild(ta);
+  }
+  function checkLive(url,el,btn){
+    if(btn)btn.disabled=true;
+    el.className="livestat mut";el.textContent="Checking…";
+    const ctrl=new AbortController();
+    const timer=setTimeout(function(){ctrl.abort();},10000);
+    fetch(url,{mode:"no-cors",redirect:"follow",cache:"no-store",signal:ctrl.signal})
+      .then(function(res){
+        clearTimeout(timer);
+        if(res.type==="opaque"){
+          el.className="livestat ok";el.textContent="Reachable — status hidden by CORS";
+        }else{
+          el.className="livestat ok";el.textContent="Reachable (HTTP "+res.status+")";
+        }
+      })
+      .catch(function(){
+        clearTimeout(timer);
+        el.className="livestat bad";el.textContent="Unreachable — network/DNS error";
+      })
+      .finally(function(){if(btn)btn.disabled=false;});
+  }
+  $("checkBtn").addEventListener("click",function(){
+    const input=$("input").value;
+    $("inputMsg").textContent="";
+    if(!input.trim()){
+      $("inputMsg").textContent="Paste some HTML or URLs first.";
+      $("summaryCard").hidden=true;$("resultsCard").hidden=true;current=null;return;
+    }
+    current=analyse(input);filter="all";
+    if(current.summary.total===0){
+      $("inputMsg").textContent="No links found — paste HTML with <a href=\"…\"> tags, or one URL per line.";
+      $("summaryCard").hidden=true;$("resultsCard").hidden=true;return;
+    }
+    $("summaryCard").hidden=false;$("resultsCard").hidden=false;
+    renderSummary();renderResults();
+    $("resultsCard").scrollIntoView({behavior:"smooth",block:"start"});
+  });
+  $("sampleBtn").addEventListener("click",function(){
+    $("input").value=SAMPLE_HTML;
+    $("inputMsg").textContent="Sample loaded — press Check links to see each verdict in action.";
+  });
+  $("clearBtn").addEventListener("click",function(){
+    $("input").value="";$("inputMsg").textContent="";
+    $("summaryCard").hidden=true;$("resultsCard").hidden=true;current=null;filter="all";
+  });
+  $("checkAllBtn").addEventListener("click",function(){
+    if(!current)return;
+    const rows=document.querySelectorAll("#resultsBody tr");
+    rows.forEach(function(tr){
+      const btn=tr.querySelector("td:nth-child(4) .btn");
+      if(btn)btn.click();
+    });
+  });
+}
+</script>
+</body>
+</html>
