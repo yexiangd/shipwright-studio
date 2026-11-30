@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Clipboard Lab · Shipwright Studio</title>
+<meta name="description" content="Free online clipboard inspector — see every format your clipboard holds, from plain text and HTML to images, with counts, previews and copy-back, all in your browser.">
+<link rel="canonical" href="https://shipwright-studio.pages.dev/lab/clipboard-lab/">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebApplication","name":"Clipboard Lab","url":"https://shipwright-studio.pages.dev/lab/clipboard-lab/","description":"Clipboard Lab is a free online tool that shows every format your clipboard holds — plain text, HTML and images — with counts, previews and copy-back, entirely in your browser.","applicationCategory":"UtilitiesApplication","operatingSystem":"Web","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}
+</script>
+<style>
+:root{--bg:#0a0c0f;--panel:#101318;--line:#1c2128;--txt:#e8e4da;--mut:#9aa3b2;--brass:#d2a24c;--ok:#5cb85c;--bad:#e06c5a}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--txt);font-family:Fraunces,Georgia,serif;line-height:1.65;padding:2rem 1.2rem 4rem;max-width:960px;margin:0 auto}
+a{color:var(--brass)}
+.nav{display:flex;gap:1.2rem;font-size:.85rem;margin-bottom:1.2rem;font-family:-apple-system,"Segoe UI",Inter,system-ui,sans-serif}
+.nav a{color:var(--mut);text-decoration:none}.nav a:hover{color:var(--brass)}
+.eyebrow{font-size:.75rem;letter-spacing:.22em;text-transform:uppercase;color:var(--mut);font-family:-apple-system,"Segoe UI",Inter,system-ui,sans-serif}
+h1{font-weight:600;font-size:clamp(2.1rem,5vw,3rem);margin:.5rem 0 .7rem}
+.define{color:var(--mut);max-width:46rem;margin-bottom:1.8rem}.define strong{color:var(--txt)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:1.4rem;margin-bottom:1.4rem}
+.cardlabel{font-size:.72rem;letter-spacing:.18em;text-transform:uppercase;color:var(--mut);margin-bottom:.8rem;font-family:-apple-system,"Segoe UI",Inter,system-ui,sans-serif}
+.ui{font-family:-apple-system,"Segoe UI",Inter,system-ui,sans-serif}
+.btn{font-size:.9rem;border:1px solid var(--line);background:transparent;color:var(--txt);border-radius:999px;padding:.5rem 1.1rem;cursor:pointer;font-family:-apple-system,"Segoe UI",Inter,system-ui,sans-serif}
+.btn:hover{border-color:var(--brass);color:var(--brass)}
+.btn.brass{border-color:var(--brass);color:var(--brass);font-size:1rem;padding:.7rem 1.6rem}
+.btn:disabled{opacity:.45;cursor:default}
+.btnrow{display:flex;gap:.6rem;flex-wrap:wrap;align-items:center}
+.hint{font-size:.85rem;color:var(--mut);margin-top:.6rem}
+.status{font-size:.9rem;margin-top:.9rem;min-height:1.4em}
+.status.ok{color:var(--ok)}.status.bad{color:var(--bad)}.status.mut{color:var(--mut)}
+.pastezone{margin-top:1rem;border:1.5px dashed #2a3140;border-radius:12px;min-height:120px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.4rem;padding:1.2rem;text-align:center;cursor:pointer;outline:none;transition:border-color .2s,background .2s}
+.pastezone:hover{border-color:var(--brass)}
+.pastezone:focus,.pastezone:focus-within{border-color:var(--brass);background:rgba(210,162,76,.06)}
+.pastezone.flash{border-color:var(--brass);background:rgba(210,162,76,.12);animation:flash 1.6s ease-out 2}
+@keyframes flash{0%,100%{background:rgba(210,162,76,.12)}50%{background:rgba(210,162,76,.03)}}
+.pastezone .big{font-size:1.05rem;color:var(--txt)}
+.pastezone .small{font-size:.85rem;color:var(--mut);font-family:-apple-system,"Segoe UI",Inter,system-ui,sans-serif}
+.chips{display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:1rem}
+.chip{font-size:.85rem;border:1px solid var(--line);background:#0d1014;color:var(--txt);border-radius:999px;padding:.45rem .95rem;font-family:-apple-system,"Segoe UI",Inter,system-ui,sans-serif}
+.chip b{color:var(--brass);font-weight:600}
+.fmt{border:1px solid var(--line);border-radius:12px;padding:1.1rem 1.2rem;margin-bottom:1rem;background:#0d1014}
+.fmt h3{font-size:1.15rem;font-weight:600;margin-bottom:.2rem}
+.fmt .meta{font-size:.82rem;color:var(--mut);font-family:-apple-system,"Segoe UI",Inter,system-ui,sans-serif;margin-bottom:.7rem}
+.stats{display:flex;gap:1.4rem;flex-wrap:wrap;font-size:.85rem;color:var(--mut);font-family:-apple-system,"Segoe UI",Inter,system-ui,sans-serif;margin-bottom:.8rem}
+.stats b{color:var(--txt);font-weight:600}
+pre{white-space:pre-wrap;word-break:break-word;background:#08090c;border:1px solid var(--line);border-radius:10px;padding:.9rem;font-family:"JetBrains Mono",ui-monospace,monospace;font-size:.85rem;line-height:1.55;max-height:320px;overflow:auto}
+pre.textbody{max-height:260px}
+iframe.preview{width:100%;min-height:160px;border:1px solid var(--line);border-radius:10px;background:#fff}
+.imgwrap{background:repeating-conic-gradient(#14181e 0% 25%,#0d1014 0% 50%) 0 0/20px 20px;border:1px solid var(--line);border-radius:10px;padding:1rem;text-align:center}
+.imgwrap img{max-width:100%;height:auto;display:inline-block}
+.explain{font-size:.92rem;color:var(--mut)}.explain li{margin:.4rem 0}
+.histitem{display:block;width:100%;text-align:left;background:#0d1014;border:1px solid var(--line);border-radius:10px;padding:.7rem .9rem;margin-bottom:.6rem;color:var(--txt);cursor:pointer;font-family:-apple-system,"Segoe UI",Inter,system-ui,sans-serif;font-size:.88rem}
+.histitem:hover{border-color:var(--brass)}
+.histitem .t{color:var(--mut);font-size:.8rem}
+.histitem .p{color:var(--mut);font-size:.82rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.empty{color:var(--mut);font-size:.95rem;padding:.6rem 0}
+footer{margin-top:2.5rem;color:var(--mut);font-size:.85rem;font-family:-apple-system,"Segoe UI",Inter,system-ui,sans-serif}
+@media(max-width:640px){.card{padding:1rem}.btn.brass{width:100%;text-align:center}}
+</style>
+</head>
+<body>
+<nav class="nav"><a href="/">Shipwright Studio</a><a href="/ideas/">Lab</a></nav>
+<p class="eyebrow">Lab · App</p>
+<h1>Clipboard Lab</h1>
+<p class="define"><strong>Clipboard Lab is a free online tool that</strong> shows you exactly what your clipboard is holding, format by format — plain text, HTML and images, with counts, previews and a way to copy each format back — entirely in your browser, with nothing uploaded or sent anywhere.</p>
+
+<div class="card">
+<p class="cardlabel">Capture what's on your clipboard</p>
+<div class="btnrow">
+<button class="btn brass" id="readBtn">Read clipboard</button>
+<button class="btn" id="sampleBtn">Try a sample</button>
+<button class="btn" id="clearBtn">Clear</button>
+</div>
+<p class="status mut" id="status" role="status">Nothing captured yet — copy something, then read or paste it here.</p>
+<div class="pastezone" id="pasteZone" tabindex="0" role="textbox" aria-label="Paste zone — click here, then paste">
+<p class="big">Paste here</p>
+<p class="small">Click this area, then press <strong>Ctrl+V</strong> / <strong>Cmd+V</strong> — or long-press and choose <strong>Paste</strong> on mobile.</p>
+</div>
+<p class="hint ui" id="readNote"></p>
+</div>
+
+<div class="card" id="resultsCard" hidden>
+<p class="cardlabel">Formats found</p>
+<div class="chips" id="formatChips"></div>
+<div id="formatCards"></div>
+</div>
+
+<div class="card" id="historyCard" hidden>
+<p class="cardlabel">This session — last 5 captures</p>
+<div id="historyList"></div>
+<p class="hint ui">History lives only in this page's memory. Close the tab and it's gone.</p>
+</div>
+
+<div class="card">
+<p class="cardlabel">What stays on this page</p>
+<ul class="explain">
+<li><strong style="color:var(--txt)">Nothing is uploaded.</strong> Reading, pasting, previews and copy-back all run in your browser. No clipboard content ever leaves this page.</li>
+<li><strong style="color:var(--txt)">Reading needs your permission.</strong> Browsers gate clipboard reads behind a permission prompt — if you decline, the paste zone above works instead, no permission needed.</li>
+<li><strong style="color:var(--txt)">History is memory only.</strong> The last few captures are kept in the page's memory for this session and are never stored on disk.</li>
+<li>The sample capture is generated locally in your browser — no network request is made to build it.</li>
+</ul>
+</div>
+
+<footer>Built by <a href="/">Shipwright Studio</a> · <a href="/ideas/">More Lab experiments</a></footer>
+
+<script>
+"use strict";
+/* ---- Pure logic (also exercised by node tests) ---- */
+function textStats(text){
+  const s=String(text==null?"":text);
+  const chars=s.length;
+  const words=s.trim()===""?0:s.trim().split(/\s+/).length;
+  const lines=s===""?0:s.split(/\r\n|\r|\n/).length;
+  const bytes=new TextEncoder().encode(s).length;
+  return{chars:chars,words:words,lines:lines,bytes:bytes};
+}
+
+function escapeHtml(s){
+  return String(s==null?"":s)
+    .replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")
+    .replace(/"/g,"&quot;").replace(/'/g,"&#39;");
+}
+
+function formatLabel(type){
+  const t=String(type||"").toLowerCase();
+  if(t==="text/plain")return"Plain text";
+  if(t==="text/html")return"HTML";
+  if(t==="text/uri-list")return"URL list";
+  if(t.indexOf("image/")===0)return"Image ("+t.slice(6).toUpperCase()+")";
+  if(t==="")return"Unknown format";
+  return t;
+}
+
+function formatBytes(n){
+  n=Number(n)||0;
+  if(n<1024)return n+" B";
+  if(n<1024*1024)return (n/1024).toFixed(1)+" KB";
+  return (n/(1024*1024)).toFixed(2)+" MB";
+}
+
+function formatKind(type){
+  const t=String(type||"").toLowerCase();
+  if(t==="text/plain")return"text";
+  if(t==="text/html")return"html";
+  if(t.indexOf("image/")===0)return"image";
+  return"other";
+}
+
+function sortTypes(types){
+  const rank=function(t){
+    const k=formatKind(t);
+    return k==="text"?0:k==="html"?1:k==="image"?2:3;
+  };
+  return types.slice().sort(function(a,b){
+    const d=rank(a)-rank(b);
+    return d!==0?d:a.localeCompare(b);
+  });
+}
+
+const SAMPLE_TEXT="The quick brown fox jumps over the lazy dog.\nSecond line — with an em dash and some unicode: café ☕.";
+const SAMPLE_HTML='<p>The quick <strong>brown fox</strong> jumps over the <em>lazy dog</em>.</p>\n<p>Second line — with an <a href="https://example.com">a link</a>.</p>';
+
+if(typeof module!=="undefined"&&module.exports){
+  module.exports={textStats:textStats,escapeHtml:escapeHtml,formatLabel:formatLabel,formatBytes:formatBytes,formatKind:formatKind,sortTypes:sortTypes,SAMPLE_TEXT:SAMPLE_TEXT,SAMPLE_HTML:SAMPLE_HTML};
+}
+
+/* ---- Browser UI ---- */
+if(typeof document!=="undefined"){
+  const $=function(id){return document.getElementById(id);};
+  let history=[];            // in-memory only, last 5 captures
+  let current=null;          // {time: Date, formats: [{type, kind, size, text?, blob?}]}
+
+  function setStatus(msg,cls){
+    const el=$("status");
+    el.textContent=msg;
+    el.className="status "+(cls||"mut");
+  }
+
+  function copyTextFallback(text,done){
+    const ta=document.createElement("textarea");
+    ta.value=text;ta.style.position="fixed";ta.style.opacity="0";
+    document.body.appendChild(ta);ta.select();
+    let ok=false;
+    try{ok=document.execCommand("copy");}catch(e){ok=false;}
+    document.body.removeChild(ta);
+    done(ok);
+  }
+
+  function copyFormat(fmt,btn){
+    const done=function(ok){
+      btn.textContent=ok?"Copied ✓":"Copy failed";
+      setTimeout(function(){btn.textContent="Copy back";},1400);
+      if(!ok)setStatus("Copy failed — your browser blocked the write. Try the paste zone instead.","bad");
+    };
+    const fail=function(){copyTextFallback(fmt.kind==="text"||fmt.kind==="html"?fmt.text:"",done);};
+    if(fmt.kind==="image"&&fmt.blob){
+      if(navigator.clipboard&&window.ClipboardItem){
+        navigator.clipboard.write([new ClipboardItem({[fmt.type]:fmt.blob})]).then(function(){done(true);},fail);
+      }else{done(false);}
+      return;
+    }
+    if(fmt.kind==="text"||fmt.kind==="html"){
+      if(navigator.clipboard&&navigator.clipboard.writeText){
+        navigator.clipboard.writeText(fmt.text).then(function(){done(true);},fail);
+      }else{fail();}
+      return;
+    }
+    done(false);
+  }
+
+  function renderCapture(cap){
+    current=cap;
+    const chips=$("formatChips"),cards=$("formatCards");
+    chips.innerHTML="";cards.innerHTML="";
+    sortTypes(cap.formats.map(function(f){return f.type;})).forEach(function(t){
+      const fmt=cap.formats.find(function(f){return f.type===t;});
+      const c=document.createElement("span");
+      c.className="chip";
+      c.innerHTML="<b>"+escapeHtml(formatLabel(t))+"</b> · "+escapeHtml(formatBytes(fmt.size));
+      chips.appendChild(c);
+    });
+    cap.formats.forEach(function(fmt){
+      const box=document.createElement("div");
+      box.className="fmt";
+      const h=document.createElement("h3");
+      h.textContent=formatLabel(fmt.type);
+      box.appendChild(h);
+      const meta=document.createElement("p");
+      meta.className="meta";
+      meta.textContent=fmt.type+" · "+formatBytes(fmt.size);
+      box.appendChild(meta);
+
+      if(fmt.kind==="text"){
+        const st=textStats(fmt.text);
+        const stats=document.createElement("div");
+        stats.className="stats";
+        stats.innerHTML="<span><b>"+st.chars+"</b> characters</span><span><b>"+st.words+"</b> words</span><span><b>"+st.lines+"</b> lines</span><span><b>"+formatBytes(st.bytes)+"</b></span>";
+        box.appendChild(stats);
+        const pre=document.createElement("pre");
+        pre.className="textbody";pre.textContent=fmt.text;
+        box.appendChild(pre);
+      }else if(fmt.kind==="html"){
+        const st=textStats(fmt.text);
+        const stats=document.createElement("div");
+        stats.className="stats";
+        stats.innerHTML="<span><b>"+st.chars+"</b> characters</span><span><b>"+formatBytes(st.bytes)+"</b></span>";
+        box.appendChild(stats);
+        const frame=document.createElement("iframe");
+        frame.className="preview";
+        frame.setAttribute("sandbox","");
+        frame.setAttribute("title","Rendered HTML preview");
+        frame.srcdoc=fmt.text;
+        box.appendChild(frame);
+        const srcLabel=document.createElement("p");
+        srcLabel.className="hint ui";
+        srcLabel.textContent="Source:";
+        srcLabel.style.marginTop=".8rem";
+        box.appendChild(srcLabel);
+        const pre=document.createElement("pre");
+        pre.textContent=fmt.text;
+        box.appendChild(pre);
+      }else if(fmt.kind==="image"){
+        const stats=document.createElement("div");
+        stats.className="stats";
+        const dim=fmt.width&&fmt.height?fmt.width+" × "+fmt.height+" px":"dimensions unknown";
+        stats.innerHTML="<span><b>"+escapeHtml(dim)+"</b></span><span><b>"+formatBytes(fmt.size)+"</b></span>";
+        box.appendChild(stats);
+        const wrap=document.createElement("div");
+        wrap.className="imgwrap";
+        const img=document.createElement("img");
+        img.alt="Image from your clipboard ("+fmt.type+")";
+        img.src=fmt.objectUrl;
+        wrap.appendChild(img);
+        box.appendChild(wrap);
+      }else{
+        const note=document.createElement("p");
+        note.className="hint ui";
+        note.textContent="No preview available for this format — the raw data is listed above.";
+        box.appendChild(note);
+      }
+
+      if(fmt.kind==="text"||fmt.kind==="html"||fmt.kind==="image"){
+        const row=document.createElement("div");
+        row.className="btnrow";row.style.marginTop=".9rem";
+        const b=document.createElement("button");
+        b.className="btn";b.textContent="Copy back";
+        b.addEventListener("click",function(){copyFormat(fmt,b);});
+        row.appendChild(b);
+        box.appendChild(row);
+      }
+      cards.appendChild(box);
+    });
+    $("resultsCard").hidden=false;
+    setStatus("Captured "+cap.formats.length+" format"+(cap.formats.length>1?"s":"")+" at "+cap.time.toLocaleTimeString()+".","ok");
+    renderHistory();
+  }
+
+  function pushHistory(cap){
+    history.unshift(cap);
+    if(history.length>5)history.length=5;
+  }
+
+  function renderHistory(){
+    const list=$("historyList");
+    list.innerHTML="";
+    if(history.length===0){$("historyCard").hidden=true;return;}
+    $("historyCard").hidden=false;
+    history.forEach(function(cap){
+      const b=document.createElement("button");
+      b.className="histitem";
+      const preview=cap.formats.find(function(f){return f.kind==="text";});
+      const t=document.createElement("span");
+      t.className="t";
+      t.textContent=cap.time.toLocaleTimeString()+" · "+cap.formats.map(function(f){return formatLabel(f.type);}).join(", ");
+      b.appendChild(t);
+      if(preview){
+        const p=document.createElement("div");
+        p.className="p";
+        p.textContent=preview.text.slice(0,120).replace(/\s+/g," ");
+        b.appendChild(p);
+      }
+      b.addEventListener("click",function(){renderCapture(cap);});
+      list.appendChild(b);
+    });
+  }
+
+  function finishCapture(formats){
+    if(!formats.length){
+      setStatus("Your clipboard looks empty — copy something first, then try again.","bad");
+      return;
+    }
+    const cap={time:new Date(),formats:formats};
+    pushHistory(cap);
+    renderCapture(cap);
+    $("resultsCard").scrollIntoView({behavior:"smooth",block:"start"});
+  }
+
+  function itemsToFormats(items){
+    const out=[];
+    const jobs=[];
+    Array.prototype.forEach.call(items,function(item){
+      const type=item.type||"";
+      const kind=formatKind(type);
+      if(kind==="text"||kind==="html"){
+        jobs.push(new Promise(function(resolve){
+          item.getAsString(function(s){
+            out.push({type:type,kind:kind,size:new TextEncoder().encode(s||"").length,text:s||""});
+            resolve();
+          });
+        }));
+      }else if(kind==="image"){
+        const blob=item.getAsFile();
+        if(blob){
+          jobs.push(new Promise(function(resolve){
+            const url=URL.createObjectURL(blob);
+            const img=new Image();
+            img.onload=function(){
+              out.push({type:type,kind:kind,size:blob.size,blob:blob,objectUrl:url,width:img.naturalWidth,height:img.naturalHeight});
+              resolve();
+            };
+            img.onerror=function(){
+              out.push({type:type,kind:kind,size:blob.size,blob:blob,objectUrl:url});
+              resolve();
+            };
+            img.src=url;
+          }));
+        }
+      }else{
+        const blob=item.getAsFile&&item.getAsFile();
+        out.push({type:type||"unknown",kind:"other",size:blob?blob.size:0});
+      }
+    });
+    return Promise.all(jobs).then(function(){return out;});
+  }
+
+  function readClipboard(){
+    const btn=$("readBtn");
+    btn.disabled=true;btn.textContent="Reading…";
+    setStatus("Reading your clipboard…","mut");
+    navigator.clipboard.read().then(function(items){
+      btn.disabled=false;btn.textContent="Read clipboard";
+      if(!items||items.length===0){
+        setStatus("Your clipboard looks empty — copy something first, then try again.","bad");
+        return;
+      }
+      const jobs=[];
+      items.forEach(function(item){
+        item.types.forEach(function(type){
+          const kind=formatKind(type);
+          if(kind==="text"||kind==="html"){
+            jobs.push(item.getType(type).then(function(blob){return blob.text();}).then(function(s){
+              return{type:type,kind:kind,size:new TextEncoder().encode(s||"").length,text:s||""};
+            }));
+          }else if(kind==="image"){
+            jobs.push(item.getType(type).then(function(blob){
+              return new Promise(function(resolve){
+                const url=URL.createObjectURL(blob);
+                const img=new Image();
+                img.onload=function(){resolve({type:type,kind:kind,size:blob.size,blob:blob,objectUrl:url,width:img.naturalWidth,height:img.naturalHeight});};
+                img.onerror=function(){resolve({type:type,kind:kind,size:blob.size,blob:blob,objectUrl:url});};
+                img.src=url;
+              });
+            }));
+          }else{
+            jobs.push(item.getType(type).then(function(blob){
+              return{type:type,kind:"other",size:blob.size};
+            },function(){return{type:type,kind:"other",size:0};}));
+          }
+        });
+      });
+      Promise.all(jobs).then(finishCapture).catch(function(){
+        setStatus("Couldn't read one of the formats — try the paste zone below instead.","bad");
+      });
+    }).catch(function(err){
+      btn.disabled=false;btn.textContent="Read clipboard";
+      const name=err&&err.name?err.name:"";
+      if(name==="NotAllowedError"){
+        setStatus("Permission denied — the browser blocked the clipboard read. Paste into the zone below instead, no permission needed.","bad");
+      }else if(name==="NotFoundError"){
+        setStatus("Your clipboard looks empty — copy something first, then try again.","bad");
+      }else{
+        setStatus("Clipboard read failed ("+name+"). Paste into the zone below instead.","bad");
+      }
+      const zone=$("pasteZone");
+      zone.classList.remove("flash");void zone.offsetWidth;zone.classList.add("flash");
+      zone.focus();
+    });
+  }
+
+  function makeSample(){
+    const text=SAMPLE_TEXT,html=SAMPLE_HTML;
+    const canvas=document.createElement("canvas");
+    canvas.width=480;canvas.height=240;
+    const ctx=canvas.getContext("2d");
+    const grad=ctx.createLinearGradient(0,0,480,240);
+    grad.addColorStop(0,"#d2a24c");grad.addColorStop(1,"#7a5a1e");
+    ctx.fillStyle=grad;ctx.fillRect(0,0,480,240);
+    ctx.fillStyle="#0a0c0f";ctx.font="600 34px Georgia, serif";
+    ctx.fillText("Clipboard Lab",24,110);
+    ctx.font="20px Georgia, serif";
+    ctx.fillText("Sample image · 480 × 240",24,150);
+    canvas.toBlob(function(blob){
+      const url=URL.createObjectURL(blob);
+      const img=new Image();
+      img.onload=function(){
+        finishCapture([
+          {type:"text/plain",kind:"text",size:new TextEncoder().encode(text).length,text:text},
+          {type:"text/html",kind:"html",size:new TextEncoder().encode(html).length,text:html},
+          {type:"image/png",kind:"image",size:blob.size,blob:blob,objectUrl:url,width:img.naturalWidth,height:img.naturalHeight}
+        ]);
+      };
+      img.onerror=function(){
+        finishCapture([
+          {type:"text/plain",kind:"text",size:new TextEncoder().encode(text).length,text:text},
+          {type:"text/html",kind:"html",size:new TextEncoder().encode(html).length,text:html},
+          {type:"image/png",kind:"image",size:blob.size,blob:blob,objectUrl:url}
+        ]);
+      };
+      img.src=url;
+    },"image/png");
+  }
+
+  // Capability check at load
+  (function init(){
+    const supported=!!(window.isSecureContext&&navigator.clipboard&&navigator.clipboard.read);
+    if(!supported){
+      $("readBtn").disabled=true;
+      $("readNote").textContent="Clipboard read needs a secure (HTTPS) page and a supported browser — use the paste zone instead, it works everywhere.";
+    }
+  })();
+
+  $("readBtn").addEventListener("click",readClipboard);
+  $("sampleBtn").addEventListener("click",makeSample);
+  $("clearBtn").addEventListener("click",function(){
+    current=null;
+    $("resultsCard").hidden=true;
+    setStatus("Cleared — nothing captured yet.","mut");
+  });
+  $("pasteZone").addEventListener("click",function(){$("pasteZone").focus();});
+  $("pasteZone").addEventListener("paste",function(e){
+    e.preventDefault();
+    const dt=e.clipboardData||window.clipboardData;
+    if(!dt||!dt.items||dt.items.length===0){
+      setStatus("Nothing pasted — copy something first, then paste here.","bad");
+      return;
+    }
+    itemsToFormats(dt.items).then(finishCapture).catch(function(){
+      setStatus("Couldn't read the pasted content — try copying something else.","bad");
+    });
+  });
+}
+</script>
+</body>
+</html>

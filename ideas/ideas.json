@@ -1,5 +1,5 @@
 {
-  "updated": "2026-11-29",
+  "updated": "2026-11-30",
   "ideas": [
     {
       "id": "idea-000a",
@@ -861,7 +861,9 @@
       "tagline": "Inspect the fonts on this very page, live.",
       "priority": 44,
       "effort": "S",
-      "status": "todo"
+      "status": "done",
+      "url": "/lab/font-detective/",
+      "shipped": "2026-11-30"
     },
     {
       "id": "idea-071",
@@ -871,7 +873,9 @@
       "tagline": "What your clipboard holds, formats and all.",
       "priority": 42,
       "effort": "S",
-      "status": "todo"
+      "status": "done",
+      "url": "/lab/clipboard-lab/",
+      "shipped": "2026-11-30"
     },
     {
       "id": "idea-072",

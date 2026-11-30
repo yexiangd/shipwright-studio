@@ -96,6 +96,11 @@
     <priority>0.7</priority>
   </url>
   <url>
+    <loc>https://shipwright-studio.pages.dev/lab/clipboard-lab/</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
     <loc>https://shipwright-studio.pages.dev/lab/coin-flip/</loc>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
@@ -222,6 +227,11 @@
   </url>
   <url>
     <loc>https://shipwright-studio.pages.dev/lab/focus-tones/</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://shipwright-studio.pages.dev/lab/font-detective/</loc>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>

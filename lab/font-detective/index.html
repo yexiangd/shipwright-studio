@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Font Detective · Shipwright Studio</title>
+<meta name="description" content="Free online font inspector — scan this page live and see every font family it renders, which webfonts loaded, and which are system fallbacks.">
+<link rel="canonical" href="https://shipwright-studio.pages.dev/lab/font-detective/">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebApplication","name":"Font Detective","url":"https://shipwright-studio.pages.dev/lab/font-detective/","description":"Font Detective is a free online tool that inspects the page it runs on and reports every distinct font family actually rendered, which webfonts loaded, and which are system fallbacks — entirely in the browser.","applicationCategory":"UtilitiesApplication","operatingSystem":"Web","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}
+</script>
+<style>
+:root{--bg:#0a0c0f;--panel:#101318;--line:#1c2128;--txt:#e8e4da;--mut:#9aa3b2;--brass:#d2a24c;--ok:#5cb85c;--bad:#e06c5a;--loc:#7aa2c4}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--txt);font-family:Fraunces,Georgia,serif;line-height:1.65;padding:2rem 1.2rem 4rem;max-width:960px;margin:0 auto}
+a{color:var(--brass)}
+.nav{display:flex;gap:1.2rem;font-size:.85rem;margin-bottom:1.2rem;font-family:-apple-system,"Segoe UI",Inter,system-ui,sans-serif}
+.nav a{color:var(--mut);text-decoration:none}.nav a:hover{color:var(--brass)}
+.eyebrow{font-size:.75rem;letter-spacing:.22em;text-transform:uppercase;color:var(--mut);font-family:-apple-system,"Segoe UI",Inter,system-ui,sans-serif}
+h1{font-weight:600;font-size:clamp(2.1rem,5vw,3rem);margin:.5rem 0 .7rem}
+.define{color:var(--mut);max-width:46rem;margin-bottom:1.8rem}.define strong{color:var(--txt)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:1.4rem;margin-bottom:1.4rem}
+.cardlabel{font-size:.72rem;letter-spacing:.18em;text-transform:uppercase;color:var(--mut);margin-bottom:.8rem;font-family:-apple-system,"Segoe UI",Inter,system-ui,sans-serif}
+.ui{font-family:-apple-system,"Segoe UI",Inter,system-ui,sans-serif}
+input[type="text"],input[type="search"]{width:100%;background:#08090c;color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:.7rem .9rem;font-size:.95rem;font-family:-apple-system,"Segoe UI",Inter,system-ui,sans-serif}
+input[type="text"]:focus,input[type="search"]:focus{outline:1px solid var(--brass)}
+.hint{font-size:.85rem;color:var(--mut);margin-top:.6rem}
+.btn{font-size:.9rem;border:1px solid var(--line);background:transparent;color:var(--txt);border-radius:999px;padding:.5rem 1.1rem;cursor:pointer;font-family:-apple-system,"Segoe UI",Inter,system-ui,sans-serif}
+.btn:hover{border-color:var(--brass);color:var(--brass)}.btn.active{border-color:var(--brass);color:var(--brass);background:rgba(210,162,76,.12)}
+.btn.brass{border-color:var(--brass);color:var(--brass);font-size:1rem;padding:.7rem 1.6rem}
+.btn:disabled{opacity:.45;cursor:default}
+.btnrow{display:flex;gap:.6rem;flex-wrap:wrap;align-items:center}
+.chips{display:flex;gap:.5rem;flex-wrap:wrap}
+.chip{font-size:.85rem;border:1px solid var(--line);background:#0d1014;color:var(--txt);border-radius:999px;padding:.45rem .95rem;cursor:pointer;font-family:-apple-system,"Segoe UI",Inter,system-ui,sans-serif}
+.chip:hover{border-color:var(--brass)}
+.chip.active{border-color:var(--brass);color:var(--brass);background:rgba(210,162,76,.12)}
+.chip b{font-weight:600}
+.dot{display:inline-block;width:.55em;height:.55em;border-radius:50%;margin-right:.35em;vertical-align:baseline}
+.dot.webfont{background:var(--ok)}.dot.system{background:var(--loc)}.dot.notloaded{background:var(--bad)}
+.badge{display:inline-block;font-size:.75rem;font-weight:600;border-radius:999px;padding:.15rem .6rem;white-space:nowrap}
+.badge.webfont{color:var(--ok);border:1px solid var(--ok)}
+.badge.system{color:var(--loc);border:1px solid var(--loc)}
+.badge.notloaded{color:var(--bad);border:1px solid var(--bad)}
+.tag{display:inline-block;font-size:.75rem;color:var(--mut);border:1px solid var(--line);border-radius:999px;padding:.05rem .5rem;margin:.1rem .15rem .1rem 0;white-space:nowrap}
+.mono{font-family:"JetBrains Mono",ui-monospace,monospace}
+.empty{color:var(--mut);font-size:.95rem;padding:.6rem 0}
+.explain{font-size:.92rem;color:var(--mut)}.explain li{margin:.4rem 0}
+footer{margin-top:2.5rem;color:var(--mut);font-size:.85rem;font-family:-apple-system,"Segoe UI",Inter,system-ui,sans-serif}
+.fontcard{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:1.4rem;margin-bottom:1.4rem}
+.fontcard h2{font-size:1.25rem;font-weight:600;margin:.4rem 0 .2rem}
+.specimen{line-height:1.35;margin:.9rem 0 .4rem;word-break:break-word}
+.specimen .big{font-size:clamp(2.2rem,6vw,3.4rem);display:block}
+.specimen .med{font-size:clamp(1.2rem,3vw,1.6rem);display:block;margin-top:.5rem}
+.specimen .small{font-size:.95rem;display:block;margin-top:.5rem;color:var(--mut)}
+.meta{font-size:.88rem;color:var(--mut);font-family:-apple-system,"Segoe UI",Inter,system-ui,sans-serif}
+.meta code{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:.82rem;color:var(--txt);word-break:break-all}
+.stack{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:.82rem;color:var(--txt);word-break:break-all;background:#08090c;border:1px solid var(--line);border-radius:8px;padding:.6rem .8rem;margin-top:.7rem}
+.fieldlabel{font-size:.72rem;letter-spacing:.18em;text-transform:uppercase;color:var(--mut);margin:.9rem 0 .35rem;font-family:-apple-system,"Segoe UI",Inter,system-ui,sans-serif}
+@media(max-width:640px){.card,.fontcard{padding:1rem}}
+</style>
+</head>
+<body>
+<nav class="nav"><a href="/">Shipwright Studio</a><a href="/ideas/">Lab</a></nav>
+<p class="eyebrow">Lab · App</p>
+<h1>Font Detective</h1>
+<p class="define"><strong>Font Detective is a free online tool that</strong> inspects the very page it runs on and reports every distinct font family actually rendered — which webfonts loaded, which are system fallbacks, and exactly which elements use each one — entirely in your browser, with nothing uploaded.</p>
+
+<div class="card">
+<p class="cardlabel">Inspect this page</p>
+<div class="btnrow">
+<button class="btn brass" id="scanBtn">Scan fonts</button>
+<button class="btn" id="rescanBtn" hidden>Re-scan</button>
+</div>
+<p class="fieldlabel"><label for="search">Search families</label></p>
+<input type="search" id="search" placeholder="Filter by family name, e.g. Fraunces…" autocomplete="off">
+<p class="fieldlabel"><label for="specimen">Try your own text</label></p>
+<input type="text" id="specimen" value="The quick brown fox jumps over the lazy dog" maxlength="120">
+<div class="chips" id="filterChips" style="margin-top:1rem"></div>
+<p class="hint ui" id="summaryLine" role="status"></p>
+</div>
+
+<div id="results"></div>
+<p class="empty" id="emptyMsg" hidden></p>
+
+<div class="card">
+<p class="cardlabel">What this inspector can and cannot prove</p>
+<ul class="explain">
+<li><strong style="color:var(--txt)">It can</strong> show every font family the browser actually applied to an element on this page, the weights, styles and sizes in use, and whether each family is a loaded webfont or a system fallback — read straight from computed styles and the FontFace set.</li>
+<li><strong style="color:var(--txt)">It cannot</strong> see the source of a font file, whether a webfont came from the network or the cache, families declared in CSS but never applied to any element, or fonts inside iframes and shadow DOM.</li>
+<li><strong style="color:var(--txt)">Hidden elements count.</strong> Elements with <code>display: none</code> still have computed styles, so they appear in the counts. The scan covers up to 2,000 elements.</li>
+<li>Nothing leaves this page. The scan runs entirely in your browser.</li>
+</ul>
+</div>
+
+<footer>Built by <a href="/">Shipwright Studio</a> · <a href="/ideas/">More Lab experiments</a></footer>
+
+<script>
+"use strict";
+/* ---- Pure logic (also exercised by node tests) ---- */
+var GENERIC_FAMILIES=new Set(["serif","sans-serif","monospace","cursive","fantasy","system-ui","ui-serif","ui-sans-serif","ui-monospace","ui-rounded","math","emoji","fangsong"]);
+var MAX_ELEMENTS=2000;
+
+function parseFontStack(stack){
+  var out=[],cur="",inQuote=null;
+  var s=String(stack||"");
+  for(var i=0;i<s.length;i++){
+    var ch=s.charAt(i);
+    if(inQuote){
+      if(ch===inQuote){inQuote=null;}
+      else{cur+=ch;}
+    }else if(ch==='"'||ch==="'"){inQuote=ch;}
+    else if(ch===","){
+      var name=cur.trim();
+      if(name)out.push(name);
+      cur="";
+    }else{cur+=ch;}
+  }
+  var last=cur.trim();
+  if(last)out.push(last);
+  return out;
+}
+
+function normalizeWeight(w){
+  if(w==="normal")return 400;
+  if(w==="bold")return 700;
+  var n=parseInt(w,10);
+  return isNaN(n)?400:n;
+}
+
+function normalizeSize(px){
+  var n=parseFloat(px);
+  return isNaN(n)?null:Math.round(n);
+}
+
+function selectorLabel(tag,id,cls){
+  var label=String(tag||"").toLowerCase();
+  if(id)return label+"#"+id;
+  if(cls){
+    var first=String(cls).split(/\s+/).filter(Boolean)[0];
+    if(first)return label+"."+first;
+  }
+  return label;
+}
+
+function cssFamilyName(name){
+  return GENERIC_FAMILIES.has(name.toLowerCase())?name:'"'+name.replace(/"/g,"")+'"';
+}
+
+function cssDeclaration(stack){
+  var names=parseFontStack(stack);
+  if(!names.length)return "font-family: sans-serif;";
+  return "font-family: "+names.map(cssFamilyName).join(", ")+";";
+}
+
+function groupFonts(records){
+  var map={};
+  var order=[];
+  records.forEach(function(r){
+    var names=parseFontStack(r.stack);
+    if(!names.length)return;
+    var fam=names[0];
+    var g=map[fam];
+    if(!g){
+      g={family:fam,stack:r.stack,weights:[],styles:[],sizes:[],count:0,selectors:[],_selSeen:{}};
+      map[fam]=g;order.push(fam);
+    }
+    g.count++;
+    var w=normalizeWeight(r.weight);
+    if(g.weights.indexOf(w)===-1)g.weights.push(w);
+    var st=String(r.style||"normal");
+    if(g.styles.indexOf(st)===-1)g.styles.push(st);
+    var sz=normalizeSize(r.size);
+    if(sz!==null&&g.sizes.indexOf(sz)===-1)g.sizes.push(sz);
+    var sel=r.selector||"";
+    if(sel&&!g._selSeen[sel]){
+      g._selSeen[sel]=true;
+      if(g.selectors.length<5)g.selectors.push(sel);
+    }
+  });
+  order.forEach(function(f){
+    var g=map[f];
+    g.weights.sort(function(a,b){return a-b;});
+    g.sizes.sort(function(a,b){return a-b;});
+    g.styles.sort();
+    delete g._selSeen;
+  });
+  return order.map(function(f){return map[f];});
+}
+
+function fontStatus(family,loadedMap){
+  if(!loadedMap||!loadedMap.has(family))return "system";
+  return loadedMap.get(family)==="loaded"?"webfont":"notloaded";
+}
+
+function summarise(groups,loadedMap){
+  var s={total:groups.length,webfonts:0,system:0,notloaded:0,elements:0};
+  groups.forEach(function(g){
+    g.status=fontStatus(g.family,loadedMap);
+    s[g.status==="webfont"?"webfonts":g.status==="notloaded"?"notloaded":"system"]++;
+    s.elements+=g.count;
+  });
+  return s;
+}
+
+function filterGroups(groups,query,filter){
+  var q=String(query||"").trim().toLowerCase();
+  return groups.filter(function(g){
+    if(filter==="webfont"&&g.status!=="webfont")return false;
+    if(filter==="system"&&g.status!=="system")return false;
+    if(filter==="notloaded"&&g.status!=="notloaded")return false;
+    if(q&&g.family.toLowerCase().indexOf(q)===-1)return false;
+    return true;
+  });
+}
+
+if(typeof module!=="undefined"&&module.exports){
+  module.exports={parseFontStack:parseFontStack,normalizeWeight:normalizeWeight,normalizeSize:normalizeSize,selectorLabel:selectorLabel,cssDeclaration:cssDeclaration,groupFonts:groupFonts,fontStatus:fontStatus,summarise:summarise,filterGroups:filterGroups,MAX_ELEMENTS:MAX_ELEMENTS};
+}
+
+/* ---- Browser UI ---- */
+if(typeof document!=="undefined"){
+  var $=function(id){return document.getElementById(id);};
+  var groups=[],filter="all";
+  var STATUS_LABEL={webfont:"Webfont · loaded",system:"System fallback",notloaded:"Webfont · not loaded"};
+
+  function fallbackCopy(text){
+    var ta=document.createElement("textarea");ta.value=text;ta.style.position="fixed";ta.style.opacity="0";
+    document.body.appendChild(ta);ta.select();
+    try{document.execCommand("copy");}catch(e){}
+    document.body.removeChild(ta);
+  }
+  function copyText(text,btn){
+    var done=function(){btn.textContent="Copied ✓";setTimeout(function(){btn.textContent="Copy CSS";},1200);};
+    if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(done,function(){fallbackCopy(text);done();});}
+    else{fallbackCopy(text);done();}
+  }
+
+  function scan(){
+    var loadedMap=new Map();
+    try{
+      if(document.fonts){
+        document.fonts.forEach(function(face){loadedMap.set(face.family,face.status);});
+      }
+    }catch(e){}
+    var records=[];
+    var els=document.querySelectorAll("*");
+    var limit=Math.min(els.length,MAX_ELEMENTS);
+    for(var i=0;i<limit;i++){
+      var el=els[i];
+      var cs;
+      try{cs=getComputedStyle(el);}catch(e){continue;}
+      var stack=cs.fontFamily||"";
+      if(!stack)continue;
+      records.push({
+        stack:stack,
+        weight:cs.fontWeight,
+        style:cs.fontStyle,
+        size:cs.fontSize,
+        selector:selectorLabel(el.tagName,el.id,el.className&&el.className.baseVal!==undefined?"":el.className)
+      });
+    }
+    groups=groupFonts(records);
+    var summary=summarise(groups,loadedMap);
+    renderChips(summary);
+    renderSummary(summary);
+    renderResults();
+    $("rescanBtn").hidden=false;
+  }
+
+  function renderChips(summary){
+    var chips=$("filterChips");chips.innerHTML="";
+    var defs=[
+      ["all","All families",summary.total,null],
+      ["webfont","Webfonts",summary.webfonts,"webfont"],
+      ["system","System fonts",summary.system,"system"],
+      ["notloaded","Not loaded",summary.notloaded,"notloaded"]
+    ];
+    defs.forEach(function(d){
+      if(d[0]==="notloaded"&&summary.notloaded===0)return;
+      var c=document.createElement("button");
+      c.className="chip"+(filter===d[0]?" active":"");
+      c.innerHTML='<span class="dot '+d[3]+'"></span>'+d[1]+' <b>'+d[2]+'</b>';
+      c.addEventListener("click",function(){filter=d[0];renderChips(summary);renderResults();});
+      chips.appendChild(c);
+    });
+  }
+
+  function renderSummary(summary){
+    if(summary.total===0){
+      $("summaryLine").textContent="No fonts found on this page.";
+      return;
+    }
+    var parts=[summary.total+" font famil"+(summary.total===1?"y":"ies")+" across "+summary.elements+" elements"];
+    if(summary.webfonts>0)parts.push(summary.webfonts+" webfont"+(summary.webfonts===1?"":"s")+" loaded");
+    if(summary.system>0)parts.push(summary.system+" system fallback"+(summary.system===1?"":"s"));
+    if(summary.notloaded>0)parts.push(summary.notloaded+" webfont"+(summary.notloaded===1?"":"s")+" not loaded");
+    $("summaryLine").textContent=parts.join(" · ")+".";
+  }
+
+  function renderResults(){
+    var box=$("results");box.innerHTML="";
+    var shown=filterGroups(groups,$("search").value,filter);
+    var empty=$("emptyMsg");
+    if(groups.length===0){
+      empty.hidden=false;
+      empty.textContent="No fonts found on this page. The scan may have run before styles loaded — press Re-scan.";
+      return;
+    }
+    if(shown.length===0){
+      empty.hidden=false;
+      if(filter==="webfont")empty.textContent="No webfonts loaded on this page — every family below is a system font.";
+      else if(filter==="notloaded")empty.textContent="No webfonts failed to load.";
+      else empty.textContent="No families match this search.";
+      return;
+    }
+    empty.hidden=true;
+    var specimen=$("specimen").value||"Aa";
+    shown.forEach(function(g){
+      var card=document.createElement("article");
+      card.className="fontcard";
+      var head=document.createElement("div");
+      head.className="ui";
+      var badge=document.createElement("span");
+      badge.className="badge "+g.status;
+      badge.textContent=STATUS_LABEL[g.status];
+      head.appendChild(badge);
+      card.appendChild(head);
+
+      var h=document.createElement("h2");
+      h.className="mono";
+      h.textContent=g.family;
+      card.appendChild(h);
+
+      var spec=document.createElement("div");
+      spec.className="specimen";
+      spec.style.fontFamily=g.stack;
+      var big=document.createElement("span");big.className="big";big.textContent=specimen;spec.appendChild(big);
+      var med=document.createElement("span");med.className="med";med.textContent="AaBbCcDdEeFfGg 0123456789";spec.appendChild(med);
+      var small=document.createElement("span");small.className="small";small.textContent="Weights in use: "+g.weights.join(", ")+" · Styles: "+g.styles.join(", ")+" · Sizes: "+g.sizes.map(function(s){return s+"px";}).join(", ");spec.appendChild(small);
+      card.appendChild(spec);
+
+      var meta=document.createElement("p");
+      meta.className="meta";
+      meta.textContent="Used by "+g.count+" element"+(g.count===1?"":"s")+(g.selectors.length?" — e.g. ":"");
+      if(g.selectors.length){
+        g.selectors.forEach(function(sel,idx){
+          var code=document.createElement("code");code.textContent=sel;
+          meta.appendChild(code);
+          if(idx<g.selectors.length-1)meta.appendChild(document.createTextNode(", "));
+        });
+      }
+      card.appendChild(meta);
+
+      var stackBox=document.createElement("div");
+      stackBox.className="stack";
+      stackBox.textContent=cssDeclaration(g.stack);
+      card.appendChild(stackBox);
+
+      var row=document.createElement("div");
+      row.className="btnrow";row.style.marginTop=".8rem";
+      var copyBtn=document.createElement("button");
+      copyBtn.className="btn";copyBtn.textContent="Copy CSS";
+      copyBtn.addEventListener("click",function(){copyText(cssDeclaration(g.stack),copyBtn);});
+      row.appendChild(copyBtn);
+      card.appendChild(row);
+
+      box.appendChild(card);
+    });
+  }
+
+  $("scanBtn").addEventListener("click",scan);
+  $("rescanBtn").addEventListener("click",scan);
+  $("search").addEventListener("input",renderResults);
+  $("specimen").addEventListener("input",renderResults);
+
+  // Scan on load, after webfonts have a chance to arrive.
+  if(document.fonts&&document.fonts.ready){
+    document.fonts.ready.then(function(){scan();});
+    setTimeout(function(){if(groups.length===0)scan();},1500);
+  }else{
+    scan();
+  }
+}
+</script>
+</body>
+</html>
