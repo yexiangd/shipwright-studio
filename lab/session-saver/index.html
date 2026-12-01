@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Session Saver · Shipwright Studio</title>
+<meta name="description" content="Free online tab session saver demo — capture open tabs into named sessions, restore them in one click, and see how the extension would work, all in your browser.">
+<link rel="canonical" href="https://shipwright-studio.pages.dev/lab/session-saver/">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebApplication","name":"Session Saver","url":"https://shipwright-studio.pages.dev/lab/session-saver/","description":"Session Saver is a free online tool that saves open browser tabs into named sessions and restores them in one click, so a good set of tabs is never lost to a restart or a crash.","applicationCategory":"UtilitiesApplication","operatingSystem":"Web","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}
+</script>
+<style>
+:root{--bg:#0a0c0f;--panel:#101318;--line:#1c2128;--txt:#e8e4da;--mut:#9aa3b2;--brass:#d2a24c;--ok:#5cb85c;--bad:#e06c5a}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--txt);font-family:Fraunces,Georgia,serif;line-height:1.65;padding:2rem 1.2rem 4rem;max-width:960px;margin:0 auto}
+a{color:var(--brass)}
+.nav{display:flex;gap:1.2rem;font-size:.85rem;margin-bottom:1.2rem;font-family:-apple-system,"Segoe UI",Inter,system-ui,sans-serif}
+.nav a{color:var(--mut);text-decoration:none}.nav a:hover{color:var(--brass)}
+.eyebrow{font-size:.75rem;letter-spacing:.22em;text-transform:uppercase;color:var(--mut);font-family:-apple-system,"Segoe UI",Inter,system-ui,sans-serif}
+h1{font-weight:600;font-size:clamp(2.1rem,5vw,3rem);margin:.5rem 0 .7rem}
+.define{color:var(--mut);max-width:46rem;margin-bottom:1.8rem}.define strong{color:var(--txt)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:1.4rem;margin-bottom:1.4rem}
+.cardlabel{font-size:.72rem;letter-spacing:.18em;text-transform:uppercase;color:var(--mut);margin-bottom:.8rem;font-family:-apple-system,"Segoe UI",Inter,system-ui,sans-serif}
+.ui{font-family:-apple-system,"Segoe UI",Inter,system-ui,sans-serif}
+.btn{font-size:.9rem;border:1px solid var(--line);background:transparent;color:var(--txt);border-radius:999px;padding:.5rem 1.1rem;cursor:pointer;font-family:-apple-system,"Segoe UI",Inter,system-ui,sans-serif}
+.btn:hover{border-color:var(--brass);color:var(--brass)}
+.btn.brass{border-color:var(--brass);color:var(--brass);font-size:1rem;padding:.7rem 1.6rem}
+.btn.small{font-size:.82rem;padding:.35rem .85rem}
+.btn.danger:hover{border-color:var(--bad);color:var(--bad)}
+.btn:disabled{opacity:.45;cursor:default}
+.btnrow{display:flex;gap:.6rem;flex-wrap:wrap;align-items:center}
+.hint{font-size:.85rem;color:var(--mut);margin-top:.6rem}
+.status{font-size:.9rem;margin-top:.9rem;min-height:1.4em}
+.status.ok{color:var(--ok)}.status.bad{color:var(--bad)}.status.mut{color:var(--mut)}
+.statsbar{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem}
+.stat b{display:block;font-size:1.6rem;font-weight:600;color:var(--brass)}
+.stat span{font-size:.82rem;color:var(--mut);font-family:-apple-system,"Segoe UI",Inter,system-ui,sans-serif}
+/* mock browser */
+.browser{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#0d1014}
+.browser-chrome{background:#14181e;padding:.6rem .8rem .4rem}
+.winswitch{display:flex;gap:.4rem;margin-bottom:.5rem;flex-wrap:wrap}
+.winbtn{font-size:.8rem;border:1px solid var(--line);background:transparent;color:var(--mut);border-radius:999px;padding:.3rem .8rem;cursor:pointer;font-family:-apple-system,"Segoe UI",Inter,system-ui,sans-serif}
+.winbtn.active{border-color:var(--brass);color:var(--brass)}
+.tabstrip{display:flex;gap:.35rem;overflow-x:auto;padding-bottom:.35rem}
+.tabchip{flex:0 0 auto;display:flex;align-items:center;gap:.45rem;font-size:.82rem;border:1px solid var(--line);border-radius:8px 8px 0 0;padding:.4rem .6rem;max-width:220px;background:#0d1014;color:var(--mut);cursor:pointer;font-family:-apple-system,"Segoe UI",Inter,system-ui,sans-serif}
+.tabchip .dot{width:9px;height:9px;border-radius:50%;flex:0 0 auto}
+.tabchip .tt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:150px}
+.tabchip.active{background:#1b212a;color:var(--txt);border-bottom-color:#1b212a}
+.tabchip .x{color:var(--mut);font-size:.8rem;line-height:1}
+.addressbar{display:flex;align-items:center;gap:.5rem;background:#0d1014;border-top:1px solid var(--line);padding:.55rem .9rem;font-size:.85rem;font-family:-apple-system,"Segoe UI",Inter,system-ui,sans-serif}
+.addressbar .lock{color:var(--ok)}
+.addressbar .url{color:var(--txt);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tabpage{padding:1.2rem;border-top:1px solid var(--line);min-height:110px}
+.tabpage h3{font-size:1.25rem;font-weight:600;margin-bottom:.2rem}
+.tabpage p{color:var(--mut);font-size:.92rem}
+.tabpage .sampletag{display:inline-block;font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:var(--brass);border:1px solid var(--brass);border-radius:999px;padding:.15rem .6rem;margin-bottom:.6rem;font-family:-apple-system,"Segoe UI",Inter,system-ui,sans-serif}
+.tablist{margin-top:1rem}
+.tabrow{display:flex;align-items:center;gap:.7rem;padding:.55rem .7rem;border:1px solid var(--line);border-radius:10px;margin-bottom:.5rem;background:#0d1014;cursor:pointer;font-family:-apple-system,"Segoe UI",Inter,system-ui,sans-serif;font-size:.9rem;min-height:44px}
+.tabrow:hover{border-color:var(--brass)}
+.tabrow input{accent-color:var(--brass);width:16px;height:16px;flex:0 0 auto;cursor:pointer}
+.tabrow .dot{width:9px;height:9px;border-radius:50%;flex:0 0 auto}
+.tabrow .tt{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tabrow .uu{color:var(--mut);font-size:.8rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:34%}
+.tabrow .dup{font-size:.72rem;color:var(--brass);border:1px solid var(--brass);border-radius:999px;padding:.05rem .5rem;flex:0 0 auto}
+/* save bar */
+.savebar{display:flex;gap:.6rem;flex-wrap:wrap}
+.savebar input[type=text]{flex:1;min-width:200px;background:#0d1014;border:1px solid var(--line);border-radius:999px;padding:.7rem 1.1rem;color:var(--txt);font-size:.95rem;font-family:-apple-system,"Segoe UI",Inter,system-ui,sans-serif}
+.savebar input[type=text]:focus{outline:none;border-color:var(--brass)}
+/* session cards */
+.sessiongrid{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+.session{border:1px solid var(--line);border-radius:12px;padding:1.1rem 1.2rem;background:#0d1014}
+.session h3{font-size:1.15rem;font-weight:600;margin-bottom:.15rem}
+.session .meta{font-size:.82rem;color:var(--mut);font-family:-apple-system,"Segoe UI",Inter,system-ui,sans-serif;margin-bottom:.6rem}
+.session .tabs{font-size:.86rem;color:var(--mut);font-family:-apple-system,"Segoe UI",Inter,system-ui,sans-serif;margin-bottom:.9rem}
+.session .tabs li{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;list-style:none;margin:.15rem 0}
+.session .tabs li::before{content:"· ";color:var(--brass)}
+.empty{color:var(--mut);font-size:.95rem;padding:.6rem 0}
+.explain{font-size:.92rem;color:var(--mut)}.explain li{margin:.4rem 0}
+footer{margin-top:2.5rem;color:var(--mut);font-size:.85rem;font-family:-apple-system,"Segoe UI",Inter,system-ui,sans-serif}
+@media(max-width:640px){
+  .card{padding:1rem}
+  .statsbar{grid-template-columns:1fr 1fr}
+  .sessiongrid{grid-template-columns:1fr}
+  .btn.brass{width:100%;text-align:center}
+  .savebar input[type=text]{min-width:0;width:100%}
+  .tabrow .uu{display:none}
+}
+</style>
+</head>
+<body>
+<nav class="nav"><a href="/">Shipwright Studio</a><a href="/ideas/">Lab</a></nav>
+<p class="eyebrow">Lab · Extension concept</p>
+<h1>Session Saver</h1>
+<p class="define"><strong>Session Saver is a free online tool that</strong> saves open browser tabs into named sessions and restores them in one click — so a good set of tabs is never lost to a restart, a crash, or an over-enthusiastic "close all". Try the idea below with sample data, no install needed.</p>
+
+<div class="card">
+<p class="cardlabel">Your saved sessions — at a glance</p>
+<div class="statsbar" id="statsBar">
+<div class="stat"><b id="statSessions">0</b><span>sessions saved</span></div>
+<div class="stat"><b id="statTabs">0</b><span>tabs saved</span></div>
+<div class="stat"><b id="statWindows">0</b><span>windows saved</span></div>
+<div class="stat"><b id="statTime">0 min</b><span>est. time saved</span></div>
+</div>
+<p class="hint ui" id="statsHint">Nothing saved yet — capture your first session below.</p>
+</div>
+
+<div class="card">
+<p class="cardlabel">Sample browser — pick the tabs to save</p>
+<div class="browser">
+<div class="browser-chrome">
+<div class="winswitch ui" id="winSwitch"></div>
+<div class="tabstrip" id="tabStrip" role="tablist" aria-label="Open tabs in this window"></div>
+</div>
+<div class="addressbar"><span class="lock">🔒</span><span class="url" id="addressUrl"></span></div>
+<div class="tabpage" id="tabPage"></div>
+</div>
+<div class="tablist ui" id="tabList"></div>
+<div class="btnrow">
+<button class="btn small" id="selectAllBtn">Select all in this window</button>
+<button class="btn small" id="selectNoneBtn">Select none</button>
+<span class="hint ui" id="selectCount" style="margin-top:0"></span>
+</div>
+</div>
+
+<div class="card">
+<p class="cardlabel">Save the selected tabs as a session</p>
+<div class="savebar">
+<input type="text" id="sessionName" placeholder="Session name, e.g. Morning research" aria-label="Session name" maxlength="80">
+<button class="btn brass" id="saveBtn">Save session</button>
+</div>
+<p class="status mut" id="saveStatus" role="status">Select tabs above, name the session, and save it — it will appear in your library below.</p>
+</div>
+
+<div class="card">
+<p class="cardlabel">Sessions library</p>
+<div class="sessiongrid" id="sessionGrid"></div>
+<p class="empty" id="libraryEmpty">No sessions yet. Save your first session above and it will show up here — with restore, rename and delete.</p>
+<p class="hint ui">Sessions are stored in this browser's local storage and survive a page reload. <button class="btn small" id="clearAllBtn" style="margin-left:.4rem">Clear all sessions</button></p>
+</div>
+
+<div class="card">
+<p class="cardlabel">How the real extension would work</p>
+<ul class="explain">
+<li><strong style="color:var(--txt)">This demo is a simulation.</strong> The tabs above are sample data in a mock browser window — nothing here touches your real tabs.</li>
+<li><strong style="color:var(--txt)">A real extension uses the browser's tabs API</strong> to read open tabs (title, URL, window, position), store them, and re-open them on restore — one click, exact order, same windows.</li>
+<li><strong style="color:var(--txt)">Crash recovery is the killer feature.</strong> The extension would auto-save the current session in the background, so after a crash or restart the last session is one click away instead of gone.</li>
+<li><strong style="color:var(--txt)">Sync would come later.</strong> Optional account sync could carry sessions between devices; duplicate URLs are collapsed on save, just like in this demo.</li>
+</ul>
+</div>
+
+<div class="card">
+<p class="cardlabel">What stays on this page</p>
+<ul class="explain">
+<li><strong style="color:var(--txt)">Nothing is uploaded.</strong> Saving, restoring and renaming all run in your browser. Sessions live in local storage on this device only.</li>
+<li><strong style="color:var(--txt)">The tabs are sample data.</strong> Every tab title and URL in the demo window is made up for the demo — labelled as such — and none of it is your browsing history.</li>
+<li><strong style="color:var(--txt)">Clearing is one click.</strong> "Clear all sessions" above wipes the stored sessions; clearing the site's data in your browser does the same.</li>
+</ul>
+</div>
+
+<footer>Built by <a href="/">Shipwright Studio</a> · <a href="/ideas/">More Lab experiments</a></footer>
+
+<script>
+"use strict";
+/* ---- Pure logic (also exercised by node tests) ---- */
+var SECONDS_PER_TAB=20;
+
+function escapeHtml(s){
+  return String(s==null?"":s)
+    .replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")
+    .replace(/"/g,"&quot;").replace(/'/g,"&#39;");
+}
+
+/* Collapse tabs sharing a URL (case-insensitive, trailing slash ignored). */
+function normalizeUrl(u){
+  return String(u||"").trim().toLowerCase().replace(/\/+$/,"");
+}
+
+function dedupeTabs(tabs){
+  var seen={},unique=[],skipped=0;
+  (tabs||[]).forEach(function(t){
+    var key=normalizeUrl(t.url);
+    if(seen[key]){skipped++;return;}
+    seen[key]=true;
+    unique.push(t);
+  });
+  return{unique:unique,skipped:skipped};
+}
+
+function windowCount(tabs){
+  var seen={},n=0;
+  (tabs||[]).forEach(function(t){
+    var w=t.windowId==null?"default":String(t.windowId);
+    if(!seen[w]){seen[w]=true;n++;}
+  });
+  return n;
+}
+
+function createSession(name,tabs){
+  var d=dedupeTabs(tabs||[]);
+  return{
+    id:"s"+Date.now().toString(36)+Math.floor(Math.random()*1e6).toString(36),
+    name:String(name).trim(),
+    tabs:d.unique,
+    createdAt:new Date().toISOString(),
+    duplicatesSkipped:d.skipped
+  };
+}
+
+function validateSessionName(name,existingNames){
+  var n=String(name==null?"":name).trim();
+  if(!n)return"Give the session a name first.";
+  if(n.length>80)return"That name is too long — keep it under 80 characters.";
+  var clash=(existingNames||[]).some(function(e){return String(e).trim().toLowerCase()===n.toLowerCase();});
+  if(clash)return"A session called \u201c"+n+"\u201d already exists — pick another name.";
+  return null;
+}
+
+function sessionStats(sessions){
+  var tabs=0,windows=0;
+  (sessions||[]).forEach(function(s){
+    tabs+=(s.tabs||[]).length;
+    windows+=windowCount(s.tabs||[]);
+  });
+  return{
+    sessions:(sessions||[]).length,
+    tabs:tabs,
+    windows:windows,
+    secondsSaved:tabs*SECONDS_PER_TAB
+  };
+}
+
+function formatDuration(seconds){
+  seconds=Math.max(0,Math.round(Number(seconds)||0));
+  if(seconds<60)return seconds+" sec";
+  var mins=Math.round(seconds/60);
+  if(mins<60)return mins+" min";
+  var h=Math.floor(mins/60),m=mins%60;
+  return h+" h"+(m?" "+m+" min":"");
+}
+
+function defaultSessionName(date){
+  var d=date||new Date();
+  var months=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+  return"Session — "+months[d.getMonth()]+" "+d.getDate();
+}
+
+function renameSession(sessions,id,newName){
+  var others=(sessions||[]).filter(function(s){return s.id!==id;}).map(function(s){return s.name;});
+  var err=validateSessionName(newName,others);
+  if(err)return{error:err,sessions:sessions};
+  var next=(sessions||[]).map(function(s){
+    if(s.id!==id)return s;
+    var copy={};for(var k in s)copy[k]=s[k];
+    copy.name=String(newName).trim();
+    return copy;
+  });
+  return{error:null,sessions:next};
+}
+
+function deleteSession(sessions,id){
+  return(sessions||[]).filter(function(s){return s.id!==id;});
+}
+
+if(typeof module!=="undefined"&&module.exports){
+  module.exports={escapeHtml:escapeHtml,normalizeUrl:normalizeUrl,dedupeTabs:dedupeTabs,windowCount:windowCount,createSession:createSession,validateSessionName:validateSessionName,sessionStats:sessionStats,formatDuration:formatDuration,defaultSessionName:defaultSessionName,renameSession:renameSession,deleteSession:deleteSession,SECONDS_PER_TAB:SECONDS_PER_TAB};
+}
+
+/* ---- Sample data (clearly labelled sample data) ---- */
+var SAMPLE_WINDOWS=[
+  {id:"work",label:"Window 1 — Work",tabs:[
+    {title:"Shipwright Studio — portfolio",url:"https://shipwright-studio.pages.dev/",domain:"shipwright-studio.pages.dev",color:"#d2a24c"},
+    {title:"Inbox — 12 unread",url:"https://mail.example.com/inbox",domain:"mail.example.com",color:"#5b8dd9"},
+    {title:"MDN — Array.prototype.map()",url:"https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/map",domain:"developer.mozilla.org",color:"#e06c5a"},
+    {title:"GitHub — shipwright-studio",url:"https://github.com/yexiangd/shipwright-studio",domain:"github.com",color:"#9aa3b2"},
+    {title:"Figma — homepage redesign",url:"https://figma.example.com/file/homepage-redesign",domain:"figma.example.com",color:"#a371f7"},
+    {title:"Calendar — this week",url:"https://calendar.example.com/week",domain:"calendar.example.com",color:"#5cb85c"},
+    {title:"Hacker News",url:"https://news.ycombinator.com/",domain:"news.ycombinator.com",color:"#e8862e"}
+  ]},
+  {id:"research",label:"Window 2 — Research",tabs:[
+    {title:"MDN — Array.prototype.map()",url:"https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/map",domain:"developer.mozilla.org",color:"#e06c5a"},
+    {title:"CSS Tricks — grid vs flexbox",url:"https://css-tricks.example.com/grid-vs-flexbox",domain:"css-tricks.example.com",color:"#5b8dd9"},
+    {title:"Web.dev — performance budgets",url:"https://web.dev/performance-budgets",domain:"web.dev",color:"#5cb85c"},
+    {title:"Smashing Magazine — typography",url:"https://smashing.example.com/typography-scale",domain:"smashing.example.com",color:"#d2a24c"},
+    {title:"Stack Overflow — localStorage limits",url:"https://stackoverflow.example.com/q/localstorage-limits",domain:"stackoverflow.example.com",color:"#e8862e"},
+    {title:"Can I use — :has()",url:"https://caniuse.example.com/css-has",domain:"caniuse.example.com",color:"#a371f7"},
+    {title:"A List Apart — designing for trust",url:"https://alistapart.example.com/designing-for-trust",domain:"alistapart.example.com",color:"#9aa3b2"}
+  ]}
+];
+
+var STORAGE_KEY="shipwright-session-saver:v1";
+
+/* ---- Browser UI ---- */
+if(typeof document!=="undefined"){
+  var $=function(id){return document.getElementById(id);};
+  var currentWindow=0;          // index into SAMPLE_WINDOWS
+  var activeTab=0;              // index within current window
+  var selected={};              // "windowId:tabIndex" -> true
+  var sessions=loadSessions();
+  var restoredNote=null;
+
+  function loadSessions(){
+    try{
+      var raw=localStorage.getItem(STORAGE_KEY);
+      if(!raw)return[];
+      var parsed=JSON.parse(raw);
+      if(!Array.isArray(parsed))return[];
+      return parsed.filter(function(s){return s&&typeof s.name==="string"&&Array.isArray(s.tabs);});
+    }catch(e){return[];}
+  }
+
+  function persistSessions(){
+    try{localStorage.setItem(STORAGE_KEY,JSON.stringify(sessions));}catch(e){/* storage full or blocked — library still works in memory */}
+  }
+
+  function tabKey(w,i){return SAMPLE_WINDOWS[w].id+":"+i;}
+
+  function selectedTabs(){
+    var out=[];
+    SAMPLE_WINDOWS.forEach(function(win,wi){
+      win.tabs.forEach(function(t,ti){
+        if(selected[tabKey(wi,ti)]){
+          out.push({title:t.title,url:t.url,domain:t.domain,color:t.color,windowId:win.id,windowLabel:win.label});
+        }
+      });
+    });
+    return out;
+  }
+
+  function setStatus(msg,cls){
+    var el=$("saveStatus");
+    el.textContent=msg;
+    el.className="status "+(cls||"mut");
+  }
+
+  function renderStats(){
+    var st=sessionStats(sessions);
+    $("statSessions").textContent=st.sessions;
+    $("statTabs").textContent=st.tabs;
+    $("statWindows").textContent=st.windows;
+    $("statTime").textContent=formatDuration(st.secondsSaved);
+    $("statsHint").textContent=st.sessions===0
+      ?"Nothing saved yet — capture your first session below."
+      :"Across "+st.sessions+" session"+(st.sessions>1?"s":"")+", "+st.tabs+" tab"+(st.tabs>1?"s":"")+" saved. Estimated time saved assumes ~20 seconds to re-find each tab.";
+  }
+
+  function renderWinSwitch(){
+    var wrap=$("winSwitch");
+    wrap.innerHTML="";
+    SAMPLE_WINDOWS.forEach(function(win,wi){
+      var b=document.createElement("button");
+      b.className="winbtn"+(wi===currentWindow?" active":"");
+      b.type="button";
+      b.textContent=win.label+" ("+win.tabs.length+" tabs)";
+      b.addEventListener("click",function(){currentWindow=wi;activeTab=0;renderBrowser();renderTabList();});
+      wrap.appendChild(b);
+    });
+  }
+
+  function renderBrowser(){
+    var win=SAMPLE_WINDOWS[currentWindow];
+    var strip=$("tabStrip");
+    strip.innerHTML="";
+    win.tabs.forEach(function(t,ti){
+      var chip=document.createElement("div");
+      chip.className="tabchip"+(ti===activeTab?" active":"");
+      chip.setAttribute("role","tab");
+      chip.setAttribute("aria-selected",ti===activeTab?"true":"false");
+      var dot=document.createElement("span");
+      dot.className="dot";dot.style.background=t.color;
+      chip.appendChild(dot);
+      var tt=document.createElement("span");
+      tt.className="tt";tt.textContent=t.title;
+      chip.appendChild(tt);
+      chip.addEventListener("click",function(){activeTab=ti;renderBrowser();});
+      strip.appendChild(chip);
+    });
+    var tab=win.tabs[activeTab]||win.tabs[0];
+    $("addressUrl").textContent=tab.url;
+    var page=$("tabPage");
+    page.innerHTML="";
+    var tag=document.createElement("span");
+    tag.className="sampletag";
+    tag.textContent="Sample tab · "+win.label;
+    page.appendChild(tag);
+    var h=document.createElement("h3");
+    h.textContent=tab.title;
+    page.appendChild(h);
+    var p=document.createElement("p");
+    p.textContent="This is a sample tab from "+tab.domain+". In the real extension this pane would be the live page; here it shows what the saved session remembers: the title and the URL.";
+    page.appendChild(p);
+  }
+
+  function renderTabList(){
+    var win=SAMPLE_WINDOWS[currentWindow];
+    var list=$("tabList");
+    list.innerHTML="";
+    win.tabs.forEach(function(t,ti){
+      var row=document.createElement("label");
+      row.className="tabrow";
+      var cb=document.createElement("input");
+      cb.type="checkbox";
+      cb.checked=!!selected[tabKey(currentWindow,ti)];
+      cb.setAttribute("aria-label","Select tab: "+t.title);
+      cb.addEventListener("change",function(){selected[tabKey(currentWindow,ti)]=cb.checked;updateSelectCount();updateSaveBtn();});
+      row.appendChild(cb);
+      var dot=document.createElement("span");
+      dot.className="dot";dot.style.background=t.color;
+      row.appendChild(dot);
+      var tt=document.createElement("span");
+      tt.className="tt";tt.textContent=t.title;
+      row.appendChild(tt);
+      var uu=document.createElement("span");
+      uu.className="uu";uu.textContent=t.domain;
+      row.appendChild(uu);
+      var isDup=win.tabs.some(function(o,oi){return oi!==ti&&normalizeUrl(o.url)===normalizeUrl(t.url);})||
+        SAMPLE_WINDOWS.some(function(w2,wi2){return wi2!==currentWindow&&w2.tabs.some(function(o){return normalizeUrl(o.url)===normalizeUrl(t.url);});});
+      if(isDup){
+        var dup=document.createElement("span");
+        dup.className="dup";
+        dup.textContent="duplicate URL";
+        row.appendChild(dup);
+      }
+      row.addEventListener("click",function(e){
+        if(e.target===cb)return;
+        activeTab=ti;renderBrowser();
+      });
+      list.appendChild(row);
+    });
+    updateSelectCount();
+  }
+
+  function updateSelectCount(){
+    var n=selectedTabs().length;
+    $("selectCount").textContent=n===0?"No tabs selected yet.":n+" tab"+(n>1?"s":"")+" selected across all windows.";
+    updateSaveBtn();
+  }
+
+  function updateSaveBtn(){
+    $("saveBtn").disabled=selectedTabs().length===0;
+  }
+
+  function renderLibrary(){
+    var grid=$("sessionGrid");
+    grid.innerHTML="";
+    $("libraryEmpty").style.display=sessions.length===0?"block":"none";
+    sessions.slice().sort(function(a,b){return new Date(b.createdAt)-new Date(a.createdAt);}).forEach(function(s){
+      var card=document.createElement("div");
+      card.className="session";
+      var h=document.createElement("h3");
+      h.textContent=s.name;
+      card.appendChild(h);
+      var meta=document.createElement("p");
+      meta.className="meta";
+      var d=new Date(s.createdAt);
+      meta.textContent=(s.tabs||[]).length+" tabs · "+windowCount(s.tabs||[])+" window"+(windowCount(s.tabs||[])>1?"s":"")+" · saved "+d.toLocaleString();
+      card.appendChild(meta);
+      var ul=document.createElement("ul");
+      ul.className="tabs";
+      (s.tabs||[]).slice(0,5).forEach(function(t){
+        var li=document.createElement("li");
+        li.textContent=t.title;
+        ul.appendChild(li);
+      });
+      if((s.tabs||[]).length>5){
+        var more=document.createElement("li");
+        more.textContent="… and "+((s.tabs||[]).length-5)+" more";
+        ul.appendChild(more);
+      }
+      card.appendChild(ul);
+      var row=document.createElement("div");
+      row.className="btnrow";
+      var restore=document.createElement("button");
+      restore.className="btn small";restore.textContent="Restore";
+      restore.addEventListener("click",function(){restoreSession(s);});
+      row.appendChild(restore);
+      var rename=document.createElement("button");
+      rename.className="btn small";rename.textContent="Rename";
+      rename.addEventListener("click",function(){renameSessionUI(s);});
+      row.appendChild(rename);
+      var del=document.createElement("button");
+      del.className="btn small danger";del.textContent="Delete";
+      del.addEventListener("click",function(){deleteSessionUI(s);});
+      row.appendChild(del);
+      card.appendChild(row);
+      grid.appendChild(card);
+    });
+    renderStats();
+  }
+
+  function restoreSession(s){
+    var tabs=s.tabs||[];
+    // Simulated restore: re-open the session's tabs in the demo window.
+    var win=SAMPLE_WINDOWS[0];
+    var restored=[];
+    tabs.forEach(function(t){
+      var idx=win.tabs.findIndex(function(x){return normalizeUrl(x.url)===normalizeUrl(t.url);});
+      if(idx===-1){
+        win.tabs.push({title:t.title,url:t.url,domain:t.domain,color:t.color||"#d2a24c"});
+        idx=win.tabs.length-1;
+      }
+      restored.push(idx);
+    });
+    // Re-select the restored tabs and show the first one.
+    selected={};
+    restored.forEach(function(idx){selected[tabKey(0,idx)]=true;});
+    currentWindow=0;
+    activeTab=restored.length?restored[0]:0;
+    renderWinSwitch();renderBrowser();renderTabList();updateSaveBtn();
+    setStatus("Restored \u201c"+s.name+"\u201d — "+tabs.length+" tab"+(tabs.length>1?"s":"")+" re-opened in the demo window (Window 1).","ok");
+    document.querySelector(".browser").scrollIntoView({behavior:"smooth",block:"start"});
+  }
+
+  function renameSessionUI(s){
+    var next=window.prompt("Rename session:",s.name);
+    if(next===null)return;
+    var res=renameSession(sessions,s.id,next);
+    if(res.error){setStatus(res.error,"bad");return;}
+    sessions=res.sessions;
+    persistSessions();renderLibrary();
+    setStatus("Session renamed to \u201c"+String(next).trim()+"\u201d.","ok");
+  }
+
+  function deleteSessionUI(s){
+    if(!window.confirm("Delete the session \u201c"+s.name+"\u201d? This can't be undone."))return;
+    sessions=deleteSession(sessions,s.id);
+    persistSessions();renderLibrary();
+    setStatus("Session \u201c"+s.name+"\u201d deleted.","mut");
+  }
+
+  function saveSession(){
+    var tabs=selectedTabs();
+    if(tabs.length===0){setStatus("Select at least one tab first.","bad");return;}
+    var name=$("sessionName").value;
+    if(!String(name).trim())name=defaultSessionName();
+    var err=validateSessionName(name,sessions.map(function(s){return s.name;}));
+    if(err){setStatus(err,"bad");return;}
+    var session=createSession(name,tabs);
+    sessions.push(session);
+    persistSessions();
+    selected={};
+    $("sessionName").value="";
+    renderLibrary();renderTabList();updateSaveBtn();
+    var dupNote=session.duplicatesSkipped>0?" ("+session.duplicatesSkipped+" duplicate URL"+(session.duplicatesSkipped>1?"s":"")+" skipped)":"";
+    setStatus("Session \u201c"+session.name+"\u201d saved — "+session.tabs.length+" tabs, "+windowCount(session.tabs)+" window"+(windowCount(session.tabs)>1?"s":"")+dupNote+".","ok");
+  }
+
+  $("saveBtn").addEventListener("click",saveSession);
+  $("sessionName").addEventListener("keydown",function(e){if(e.key==="Enter")saveSession();});
+  $("selectAllBtn").addEventListener("click",function(){
+    SAMPLE_WINDOWS[currentWindow].tabs.forEach(function(t,ti){selected[tabKey(currentWindow,ti)]=true;});
+    renderTabList();updateSaveBtn();
+  });
+  $("selectNoneBtn").addEventListener("click",function(){
+    SAMPLE_WINDOWS[currentWindow].tabs.forEach(function(t,ti){delete selected[tabKey(currentWindow,ti)];});
+    renderTabList();updateSaveBtn();
+  });
+  $("clearAllBtn").addEventListener("click",function(){
+    if(sessions.length===0){setStatus("Nothing to clear — no sessions saved yet.","mut");return;}
+    if(!window.confirm("Delete all "+sessions.length+" saved session"+(sessions.length>1?"s":"")+"? This can't be undone."))return;
+    sessions=[];
+    persistSessions();renderLibrary();
+    setStatus("All sessions cleared.","mut");
+  });
+
+  // Default: all tabs in Window 1 pre-selected so the first save is one click away.
+  SAMPLE_WINDOWS[0].tabs.forEach(function(t,ti){selected[tabKey(0,ti)]=true;});
+  renderWinSwitch();renderBrowser();renderTabList();renderLibrary();updateSaveBtn();
+}
+</script>
+</body>
+</html>

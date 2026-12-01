@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tab Tiling · Shipwright Studio</title>
+<meta name="description" content="Free online tab-tiling demo — split a mock browser window into tiles, assign sample tabs, drag the dividers to resize, and swap tiles to find your ideal layout.">
+<link rel="canonical" href="https://shipwright-studio.pages.dev/lab/tab-tiling/">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebApplication","name":"Tab Tiling","url":"https://shipwright-studio.pages.dev/lab/tab-tiling/","description":"Tab Tiling is a free online tool that simulates a tab-tiling browser extension — split a browser window into tiles, assign tabs to each tile, drag dividers to resize, and swap tiles to find your ideal layout.","applicationCategory":"UtilitiesApplication","operatingSystem":"Web","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}
+</script>
+<style>
+:root{--bg:#0a0c0f;--panel:#101318;--line:#1c2128;--txt:#e8e4da;--mut:#9aa3b2;--brass:#d2a24c;--ok:#5cb85c;--bad:#e06c5a}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--txt);font-family:Fraunces,Georgia,serif;line-height:1.65;padding:2rem 1.2rem 4rem;max-width:960px;margin:0 auto}
+a{color:var(--brass)}
+.nav{display:flex;gap:1.2rem;font-size:.85rem;margin-bottom:1.2rem;font-family:-apple-system,"Segoe UI",Inter,system-ui,sans-serif}
+.nav a{color:var(--mut);text-decoration:none}.nav a:hover{color:var(--brass)}
+.eyebrow{font-size:.75rem;letter-spacing:.22em;text-transform:uppercase;color:var(--mut);font-family:-apple-system,"Segoe UI",Inter,system-ui,sans-serif}
+h1{font-weight:600;font-size:clamp(2.1rem,5vw,3rem);margin:.5rem 0 .7rem}
+.define{color:var(--mut);max-width:46rem;margin-bottom:1.8rem}.define strong{color:var(--txt)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:1.4rem;margin-bottom:1.4rem}
+.cardlabel{font-size:.72rem;letter-spacing:.18em;text-transform:uppercase;color:var(--mut);margin-bottom:.8rem;font-family:-apple-system,"Segoe UI",Inter,system-ui,sans-serif}
+.ui{font-family:-apple-system,"Segoe UI",Inter,system-ui,sans-serif}
+.btn{font-size:.9rem;border:1px solid var(--line);background:transparent;color:var(--txt);border-radius:999px;padding:.5rem 1.1rem;cursor:pointer;font-family:-apple-system,"Segoe UI",Inter,system-ui,sans-serif}
+.btn:hover{border-color:var(--brass);color:var(--brass)}
+.btn.brass{border-color:var(--brass);color:var(--brass);font-size:1rem;padding:.7rem 1.6rem}
+.btn[aria-pressed="true"]{background:var(--brass);color:#0a0c0f;border-color:var(--brass)}
+.btn:disabled{opacity:.45;cursor:default}
+.btnrow{display:flex;gap:.6rem;flex-wrap:wrap;align-items:center}
+.hint{font-size:.85rem;color:var(--mut);margin-top:.6rem}
+.status{font-size:.9rem;margin-top:.9rem;min-height:1.4em}
+.status.ok{color:var(--ok)}.status.bad{color:var(--bad)}.status.mut{color:var(--mut)}
+/* layout picker */
+.layouts{display:flex;gap:.6rem;flex-wrap:wrap}
+.layoutbtn{display:flex;flex-direction:column;align-items:center;gap:.45rem;border:1px solid var(--line);background:#0d1014;border-radius:12px;padding:.7rem .8rem;cursor:pointer;color:var(--txt);font-family:-apple-system,"Segoe UI",Inter,system-ui,sans-serif;font-size:.82rem;min-width:96px}
+.layoutbtn:hover{border-color:var(--brass)}
+.layoutbtn[aria-pressed="true"]{border-color:var(--brass);background:rgba(210,162,76,.08)}
+.layoutbtn svg{display:block}
+.layoutdesc{font-size:.9rem;color:var(--mut);margin-top:.8rem}
+/* mock browser + stage */
+.browser{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#0d1014}
+.chrome{display:flex;align-items:center;gap:.6rem;padding:.55rem .8rem;background:#14181e;border-bottom:1px solid var(--line)}
+.dot{width:11px;height:11px;border-radius:50%;background:#2a3140;flex:none}
+.dot:nth-child(1){background:#e06c5a}.dot:nth-child(2){background:#d2a24c}.dot:nth-child(3){background:#5cb85c}
+.addr{flex:1;background:#0a0c0f;border:1px solid var(--line);border-radius:999px;padding:.28rem .9rem;font-size:.8rem;color:var(--mut);font-family:-apple-system,"Segoe UI",Inter,system-ui,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stage{height:420px;display:flex;padding:8px;gap:0;background:#0d1014}
+.box{display:flex;flex:1 1 0;min-width:0;min-height:0}
+.tile{position:relative;flex:1 1 0;min-width:0;min-height:0;background:#101318;border:1px solid var(--line);border-radius:10px;padding:.9rem .9rem .8rem;cursor:pointer;overflow:hidden}
+.tile:hover{border-color:#3a4356}
+.tile.selected{border-color:var(--brass);box-shadow:0 0 0 1px var(--brass)}
+.tile.swapfirst{border-color:var(--brass);box-shadow:0 0 0 1px var(--brass);background:rgba(210,162,76,.08)}
+.tile .tlabel{font-size:.68rem;letter-spacing:.16em;text-transform:uppercase;color:var(--mut);font-family:-apple-system,"Segoe UI",Inter,system-ui,sans-serif;margin-bottom:.5rem}
+.tile .ttitle{font-size:1.05rem;font-weight:600;line-height:1.35;display:flex;align-items:center;gap:.5rem}
+.tile .tprev{font-size:.85rem;color:var(--mut);margin-top:.3rem;font-family:-apple-system,"Segoe UI",Inter,system-ui,sans-serif}
+.tile .empty{color:var(--mut);font-size:.9rem;border:1.5px dashed #2a3140;border-radius:8px;padding:.8rem;text-align:center;margin-top:.4rem;font-family:-apple-system,"Segoe UI",Inter,system-ui,sans-serif}
+.fav{width:14px;height:14px;border-radius:4px;flex:none;display:inline-flex;align-items:center;justify-content:center;font-size:.6rem;font-weight:700;color:#0a0c0f;font-family:-apple-system,"Segoe UI",Inter,system-ui,sans-serif}
+.unassign{position:absolute;top:.55rem;right:.55rem;border:1px solid var(--line);background:#0d1014;color:var(--mut);border-radius:50%;width:22px;height:22px;line-height:1;cursor:pointer;font-size:.85rem}
+.unassign:hover{color:var(--bad);border-color:var(--bad)}
+.divider{flex:none;background:#1c2128;position:relative;cursor:col-resize;touch-action:none}
+.divider.v{width:6px}
+.divider.h{height:6px;cursor:row-resize}
+.divider:hover,.divider.dragging{background:var(--brass)}
+.divider .readout{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:var(--brass);color:#0a0c0f;font-size:.7rem;font-weight:600;border-radius:999px;padding:.1rem .5rem;white-space:nowrap;font-family:-apple-system,"Segoe UI",Inter,system-ui,sans-serif;display:none;z-index:2}
+.divider.dragging .readout{display:block}
+.tray{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:1rem}
+.tabchip{display:inline-flex;align-items:center;gap:.5rem;border:1px solid var(--line);background:#0d1014;color:var(--txt);border-radius:999px;padding:.45rem .95rem;cursor:pointer;font-family:-apple-system,"Segoe UI",Inter,system-ui,sans-serif;font-size:.85rem}
+.tabchip:hover{border-color:var(--brass)}
+.tabchip .where{font-size:.75rem;color:var(--brass)}
+.tabchip.placed{opacity:.75}
+pre{white-space:pre-wrap;word-break:break-word;background:#08090c;border:1px solid var(--line);border-radius:10px;padding:.9rem;font-family:"JetBrains Mono",ui-monospace,monospace;font-size:.85rem;line-height:1.55;overflow:auto}
+.explain{font-size:.92rem;color:var(--mut)}.explain li{margin:.4rem 0}
+.explain strong{color:var(--txt)}
+footer{margin-top:2.5rem;color:var(--mut);font-size:.85rem;font-family:-apple-system,"Segoe UI",Inter,system-ui,sans-serif}
+@media(max-width:640px){
+  .card{padding:1rem}
+  .stage{height:auto}
+  .stage .box{flex-direction:column !important}
+  .stage .tile{flex:1 1 auto !important;min-height:130px}
+  .divider{display:none}
+  .btn.brass{width:100%;text-align:center}
+}
+</style>
+</head>
+<body>
+<nav class="nav"><a href="/">Shipwright Studio</a><a href="/ideas/">Lab</a></nav>
+<p class="eyebrow">Lab · App</p>
+<h1>Tab Tiling</h1>
+<p class="define"><strong>Tab Tiling is a free online tool that</strong> simulates a tab-tiling browser extension — split a browser window into tiles, assign your tabs to each tile, drag the dividers to resize them, and swap tiles until the layout feels right. Everything below runs in your browser with sample tabs; nothing is installed and nothing leaves this page.</p>
+
+<div class="card">
+<p class="cardlabel">1 · Pick a layout</p>
+<div class="layouts" id="layoutPicker" role="group" aria-label="Tiling layouts"></div>
+<p class="layoutdesc" id="layoutDesc"></p>
+</div>
+
+<div class="card">
+<p class="cardlabel">2 · Arrange your tiles</p>
+<div class="browser">
+<div class="chrome" aria-hidden="true"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="addr">shipwright-studio.pages.dev/lab/tab-tiling/</span></div>
+<div class="stage" id="stage"></div>
+</div>
+<p class="hint ui">Click a tile to select it, then click a sample tab below to place it there. Drag a divider between tiles to resize them.</p>
+<p class="cardlabel" style="margin-top:1.1rem">Sample tabs — all data in this demo is sample data</p>
+<div class="tray" id="tray"></div>
+<div class="btnrow" style="margin-top:1.1rem">
+<button class="btn" id="swapBtn" aria-pressed="false">Swap mode</button>
+<button class="btn" id="copyBtn">Copy layout</button>
+<button class="btn" id="resetBtn">Reset demo</button>
+</div>
+<p class="status mut" id="status" role="status">Two tabs placed — pick a tile, then a tab, to rearrange.</p>
+</div>
+
+<div class="card">
+<p class="cardlabel">Your layout, in words</p>
+<p class="ui" id="layoutText" style="font-size:.95rem;margin-bottom:.8rem"></p>
+<pre id="layoutSummary" tabindex="0" aria-label="Layout summary"></pre>
+</div>
+
+<div class="card">
+<p class="cardlabel">How the real extension would work</p>
+<ol class="explain">
+<li><strong>Install it</strong> from your browser's extension store, then grant it permission to see your open tabs — it never reads page content, only tab titles and URLs.</li>
+<li><strong>Pick a layout.</strong> The same five layouts above appear as a one-click menu, and your choice is remembered per window.</li>
+<li><strong>Assign tabs by dragging.</strong> In the real extension you drag live tabs straight onto tiles, or click a tile and pick from your open tabs — exactly what you just practised above.</li>
+<li><strong>Tiles follow your tabs.</strong> Switch tabs, close one, or open a new one and the tiles update live; resizing a divider resizes the real panes, not a picture of them.</li>
+</ol>
+<p class="hint ui">This page is a concept demo only. No extension is installed, no real tabs are read, and every tab shown here is sample data.</p>
+</div>
+
+<footer>Built by <a href="/">Shipwright Studio</a> · <a href="/ideas/">More Lab experiments</a></footer>
+
+<script>
+"use strict";
+/* ---- Pure logic (also exercised by node tests) ---- */
+var TABS={
+  docs:{title:"Docs — Project brief",preview:"Q4 launch plan · shared with the team",color:"#d2a24c",initial:"D"},
+  inbox:{title:"Inbox (sample)",preview:"3 unread · launch thread",color:"#5cb85c",initial:"I"},
+  calendar:{title:"Calendar (sample)",preview:"Today · 2 events · standup at 10:00",color:"#6aa8e0",initial:"C"},
+  notes:{title:"Research notes",preview:"12 notes · last edited today",color:"#b07fe0",initial:"N"},
+  music:{title:"Music (sample)",preview:"Now playing · focus mix",color:"#e06c9a",initial:"M"},
+  news:{title:"News (sample)",preview:"Morning briefing · 5 stories",color:"#e0a35c",initial:"W"}
+};
+var TAB_ORDER=["docs","inbox","calendar","notes","music","news"];
+
+var LAYOUTS={
+  split2:{name:"Two-way split",desc:"Two panes side by side — one for working, one for reference. The classic.",tree:{dir:"row",children:[{tile:"A"},{tile:"B"}]},sizes:{root:[60,40]}},
+  columns3:{name:"Three columns",desc:"Three equal columns — research, writing, and chat, all visible at once.",tree:{dir:"row",children:[{tile:"A"},{tile:"B"},{tile:"C"}]},sizes:{root:[34,33,33]}},
+  grid2x2:{name:"2 × 2 grid",desc:"Four equal quadrants — the dashboard view for monitoring several things at once.",tree:{dir:"col",children:[{dir:"row",children:[{tile:"A"},{tile:"B"}]},{dir:"row",children:[{tile:"C"},{tile:"D"}]}]},sizes:{root:[50,50],"root/0":[50,50],"root/1":[50,50]}},
+  mainSidebar:{name:"Main + sidebar",desc:"A wide main pane with a narrow sidebar — focus work with a slim reference strip.",tree:{dir:"row",children:[{tile:"A"},{tile:"B"}]},sizes:{root:[70,30]}},
+  mainStacked:{name:"Main + stacked",desc:"A main pane on the left, two stacked panes on the right — inbox above, calendar below.",tree:{dir:"row",children:[{tile:"A"},{dir:"col",children:[{tile:"B"},{tile:"C"}]}]},sizes:{root:[65,35],"root/1":[50,50]}}
+};
+var LAYOUT_ORDER=["split2","columns3","grid2x2","mainSidebar","mainStacked"];
+var TILE_LETTERS=["A","B","C","D"];
+var DEFAULT_ASSIGNMENT={A:"docs",B:"inbox",C:null,D:null};
+
+function clone(o){return JSON.parse(JSON.stringify(o));}
+
+function layoutTileIds(layoutId){
+  var out=[];
+  (function walk(node){
+    if(node.tile){out.push(node.tile);return;}
+    node.children.forEach(walk);
+  })(LAYOUTS[layoutId].tree);
+  return out;
+}
+
+function resizePair(a,b,delta){
+  // delta in percentage points added to a, taken from b; each side stays 15–85.
+  var total=a+b,na=a+delta,nb;
+  na=Math.max(15,Math.min(85,na));
+  nb=total-na;
+  if(nb<15){nb=15;na=total-15;}
+  if(nb>85){nb=85;na=total-85;}
+  return [Math.round(na*10)/10,Math.round(nb*10)/10];
+}
+
+function assignTab(assignment,tileId,tabId){
+  var next=clone(assignment);
+  TILE_LETTERS.forEach(function(t){if(next[t]===tabId)next[t]=null;});
+  next[tileId]=tabId;
+  return next;
+}
+
+function swapTiles(assignment,a,b){
+  var next=clone(assignment),tmp=next[a];
+  next[a]=next[b];next[b]=tmp;
+  return next;
+}
+
+function unassignedTabs(assignment){
+  var placed={};
+  TILE_LETTERS.forEach(function(t){if(assignment[t])placed[assignment[t]]=true;});
+  return TAB_ORDER.filter(function(id){return !placed[id];});
+}
+
+function tileLabel(id,assignment){
+  var tabId=assignment[id];
+  return tabId?TABS[tabId].title:"Empty";
+}
+
+function describeLayout(layoutId,sizes,assignment){
+  var L=LAYOUTS[layoutId],ids=layoutTileIds(layoutId);
+  var root=sizes.root||[];
+  var parts=ids.map(function(id,i){
+    var label=id==="A"?"Left":id==="B"?(ids.length===2?"Right":"Middle"):id==="C"?(ids.length===3?"Right":"Bottom left"):"Bottom right";
+    return label+": "+tileLabel(id,assignment);
+  });
+  var sizeText="";
+  if(layoutId==="grid2x2")sizeText="rows "+root[0]+" / "+root[1]+"%";
+  else if(root.length>1)sizeText=root.join(" / ")+"%";
+  return L.name+(sizeText?" · "+sizeText:"")+" — "+parts.join(" · ");
+}
+
+function layoutSummary(layoutId,sizes,assignment){
+  var L=LAYOUTS[layoutId],ids=layoutTileIds(layoutId);
+  var lines=["Layout: "+L.name];
+  if(layoutId!=="grid2x2"&&sizes.root)lines.push("Split: "+sizes.root.join(" / ")+"%");
+  if(layoutId==="grid2x2")lines.push("Rows: "+sizes.root.join(" / ")+"%");
+  ids.forEach(function(id){
+    lines.push("Tile "+id+" · "+tileLabel(id,assignment));
+  });
+  var un=unassignedTabs(assignment);
+  lines.push("Unassigned: "+(un.length?un.map(function(id){return TABS[id].title;}).join(", "):"none"));
+  return lines.join("\n");
+}
+
+if(typeof module!=="undefined"&&module.exports){
+  module.exports={TABS:TABS,TAB_ORDER:TAB_ORDER,LAYOUTS:LAYOUTS,LAYOUT_ORDER:LAYOUT_ORDER,TILE_LETTERS:TILE_LETTERS,DEFAULT_ASSIGNMENT:DEFAULT_ASSIGNMENT,layoutTileIds:layoutTileIds,resizePair:resizePair,assignTab:assignTab,swapTiles:swapTiles,unassignedTabs:unassignedTabs,tileLabel:tileLabel,describeLayout:describeLayout,layoutSummary:layoutSummary};
+}
+
+/* ---- Browser UI ---- */
+if(typeof document!=="undefined"){
+  var $=function(id){return document.getElementById(id);};
+  var state={
+    layout:"split2",
+    sizes:clone(LAYOUTS.split2.sizes),
+    assignment:clone(DEFAULT_ASSIGNMENT),
+    selectedTile:null,
+    swapMode:false,
+    swapFirst:null
+  };
+
+  function setStatus(msg,cls){
+    var el=$("status");
+    el.textContent=msg;
+    el.className="status "+(cls||"mut");
+  }
+
+  function refreshDescription(){
+    $("layoutText").textContent=describeLayout(state.layout,state.sizes,state.assignment);
+    $("layoutSummary").textContent=layoutSummary(state.layout,state.sizes,state.assignment);
+  }
+
+  function buildTile(id){
+    var tile=document.createElement("div");
+    tile.className="tile";
+    tile.dataset.tile=id;
+    tile.setAttribute("role","button");
+    tile.setAttribute("tabindex","0");
+    tile.setAttribute("aria-label","Tile "+id);
+    var tabId=state.assignment[id];
+    var label=document.createElement("div");
+    label.className="tlabel";
+    label.textContent="Tile "+id;
+    tile.appendChild(label);
+    if(tabId){
+      var tab=TABS[tabId];
+      var title=document.createElement("div");
+      title.className="ttitle";
+      var fav=document.createElement("span");
+      fav.className="fav";
+      fav.style.background=tab.color;
+      fav.textContent=tab.initial;
+      title.appendChild(fav);
+      title.appendChild(document.createTextNode(tab.title));
+      tile.appendChild(title);
+      var prev=document.createElement("div");
+      prev.className="tprev";
+      prev.textContent=tab.preview;
+      tile.appendChild(prev);
+      var x=document.createElement("button");
+      x.className="unassign";
+      x.type="button";
+      x.textContent="×";
+      x.setAttribute("aria-label","Remove tab from tile "+id);
+      x.addEventListener("click",function(e){
+        e.stopPropagation();
+        state.assignment[id]=null;
+        state.selectedTile=null;
+        renderAll();
+        setStatus("Tile "+id+" is empty now — pick a tab to fill it.","ok");
+      });
+      tile.appendChild(x);
+    }else{
+      var empty=document.createElement("div");
+      empty.className="empty";
+      empty.textContent="Empty tile — click, then pick a tab";
+      tile.appendChild(empty);
+    }
+    if(state.selectedTile===id)tile.classList.add("selected");
+    if(state.swapFirst===id)tile.classList.add("swapfirst");
+    tile.addEventListener("click",function(){onTileClick(id);});
+    tile.addEventListener("keydown",function(e){
+      if(e.key==="Enter"||e.key===" "){e.preventDefault();onTileClick(id);}
+    });
+    return tile;
+  }
+
+  function buildBox(node,path){
+    var box=document.createElement("div");
+    box.className="box";
+    box.style.flexDirection=node.dir==="row"?"row":"column";
+    var sizes=state.sizes[path]||[];
+    node.children.forEach(function(child,i){
+      var el=child.tile?buildTile(child.tile):buildBox(child,path+"/"+i);
+      if(sizes[i]!=null){
+        el.style.flex="0 0 "+sizes[i]+"%";
+      }
+      box.appendChild(el);
+      if(i<node.children.length-1){
+        box.appendChild(buildDivider(path,i,node.dir));
+      }
+    });
+    return box;
+  }
+
+  function buildDivider(path,index,dir){
+    var d=document.createElement("div");
+    d.className="divider "+(dir==="row"?"v":"h");
+    d.dataset.path=path;
+    d.dataset.index=index;
+    var ro=document.createElement("span");
+    ro.className="readout";
+    d.appendChild(ro);
+    d.addEventListener("pointerdown",function(e){
+      e.preventDefault();
+      startDrag(d,path,index,dir,e);
+    });
+    return d;
+  }
+
+  function startDrag(divider,path,index,dir,e){
+    var box=divider.parentElement;
+    var kids=Array.prototype.filter.call(box.children,function(c){return c!==divider;});
+    var aEl=kids[index],bEl=kids[index+1];
+    var sizes=state.sizes[path];
+    var startA=sizes[index],startB=sizes[index+1];
+    var rect=box.getBoundingClientRect();
+    var span=dir==="row"?rect.width:rect.height;
+    var startPos=dir==="row"?e.clientX:e.clientY;
+    divider.classList.add("dragging");
+    divider.setPointerCapture(e.pointerId);
+    var readout=divider.querySelector(".readout");
+    function onMove(ev){
+      var pos=dir==="row"?ev.clientX:ev.clientY;
+      var delta=((pos-startPos)/span)*100;
+      var pair=resizePair(startA,startB,delta);
+      sizes[index]=pair[0];sizes[index+1]=pair[1];
+      aEl.style.flex="0 0 "+pair[0]+"%";
+      bEl.style.flex="0 0 "+pair[1]+"%";
+      readout.textContent=pair[0]+" / "+pair[1];
+      refreshDescription();
+    }
+    function onUp(){
+      divider.classList.remove("dragging");
+      divider.removeEventListener("pointermove",onMove);
+      divider.removeEventListener("pointerup",onUp);
+      divider.removeEventListener("pointercancel",onUp);
+      setStatus("Resized — "+describeLayout(state.layout,state.sizes,state.assignment),"ok");
+    }
+    divider.addEventListener("pointermove",onMove);
+    divider.addEventListener("pointerup",onUp);
+    divider.addEventListener("pointercancel",onUp);
+  }
+
+  function onTileClick(id){
+    if(state.swapMode){
+      if(!state.swapFirst){
+        state.swapFirst=id;
+        renderAll();
+        setStatus("Swap mode — first tile picked (Tile "+id+"). Now click a second tile.","mut");
+        return;
+      }
+      if(state.swapFirst===id){
+        state.swapFirst=null;
+        renderAll();
+        setStatus("Swap cancelled — pick two different tiles.","mut");
+        return;
+      }
+      state.assignment=swapTiles(state.assignment,state.swapFirst,id);
+      var first=state.swapFirst;
+      state.swapFirst=null;
+      state.swapMode=false;
+      $("swapBtn").setAttribute("aria-pressed","false");
+      renderAll();
+      setStatus("Swapped Tile "+first+" and Tile "+id+".","ok");
+      return;
+    }
+    state.selectedTile=(state.selectedTile===id)?null:id;
+    renderAll();
+    if(state.selectedTile)setStatus("Tile "+id+" selected — now click a sample tab to place it there.","mut");
+    else setStatus("Tile deselected.","mut");
+  }
+
+  function renderPicker(){
+    var picker=$("layoutPicker");
+    picker.innerHTML="";
+    LAYOUT_ORDER.forEach(function(id){
+      var L=LAYOUTS[id];
+      var b=document.createElement("button");
+      b.type="button";
+      b.className="layoutbtn";
+      b.setAttribute("aria-pressed",state.layout===id?"true":"false");
+      b.innerHTML=layoutIcon(id)+"<span>"+L.name+"</span>";
+      b.addEventListener("click",function(){
+        state.layout=id;
+        state.sizes=clone(L.sizes);
+        state.selectedTile=null;
+        state.swapFirst=null;
+        renderAll();
+        setStatus("Layout changed to "+L.name+".","ok");
+      });
+      picker.appendChild(b);
+    });
+    $("layoutDesc").textContent=LAYOUTS[state.layout].desc;
+  }
+
+  function layoutIcon(id){
+    var s='width="52" height="34" viewBox="0 0 52 34" fill="none" stroke="#d2a24c" stroke-width="1.5"';
+    var inner={
+      split2:'<rect x="2" y="2" width="48" height="30" rx="3"/><line x1="29" y1="2" x2="29" y2="32"/>',
+      columns3:'<rect x="2" y="2" width="48" height="30" rx="3"/><line x1="18" y1="2" x2="18" y2="32"/><line x1="34" y1="2" x2="34" y2="32"/>',
+      grid2x2:'<rect x="2" y="2" width="48" height="30" rx="3"/><line x1="26" y1="2" x2="26" y2="32"/><line x1="2" y1="17" x2="50" y2="17"/>',
+      mainSidebar:'<rect x="2" y="2" width="48" height="30" rx="3"/><line x1="36" y1="2" x2="36" y2="32"/>',
+      mainStacked:'<rect x="2" y="2" width="48" height="30" rx="3"/><line x1="33" y1="2" x2="33" y2="32"/><line x1="33" y1="17" x2="50" y2="17"/>'
+    }[id];
+    return '<svg '+s+' aria-hidden="true">'+inner+'</svg>';
+  }
+
+  function renderTray(){
+    var tray=$("tray");
+    tray.innerHTML="";
+    TAB_ORDER.forEach(function(id){
+      var tab=TABS[id];
+      var placedTile=null;
+      TILE_LETTERS.forEach(function(t){if(state.assignment[t]===id)placedTile=t;});
+      var chip=document.createElement("button");
+      chip.type="button";
+      chip.className="tabchip"+(placedTile?" placed":"");
+      var fav=document.createElement("span");
+      fav.className="fav";
+      fav.style.background=tab.color;
+      fav.textContent=tab.initial;
+      chip.appendChild(fav);
+      chip.appendChild(document.createTextNode(tab.title));
+      if(placedTile){
+        var w=document.createElement("span");
+        w.className="where";
+        w.textContent="→ Tile "+placedTile;
+        chip.appendChild(w);
+      }
+      chip.addEventListener("click",function(){
+        if(!state.selectedTile){
+          setStatus("Pick a tile first — click a tile, then a tab.","bad");
+          return;
+        }
+        state.assignment=assignTab(state.assignment,state.selectedTile,id);
+        var tile=state.selectedTile;
+        state.selectedTile=null;
+        renderAll();
+        setStatus("Placed “"+tab.title+"” in Tile "+tile+".","ok");
+      });
+      tray.appendChild(chip);
+    });
+  }
+
+  function renderStage(){
+    var stage=$("stage");
+    stage.innerHTML="";
+    stage.appendChild(buildBox(LAYOUTS[state.layout].tree,"root"));
+  }
+
+  function renderAll(){
+    renderPicker();
+    renderStage();
+    renderTray();
+    refreshDescription();
+  }
+
+  $("swapBtn").addEventListener("click",function(){
+    state.swapMode=!state.swapMode;
+    state.swapFirst=null;
+    $("swapBtn").setAttribute("aria-pressed",state.swapMode?"true":"false");
+    renderAll();
+    setStatus(state.swapMode?"Swap mode on — click two tiles to trade their contents. Press Esc to cancel.":"Swap mode off.","mut");
+  });
+  document.addEventListener("keydown",function(e){
+    if(e.key==="Escape"&&state.swapMode){
+      state.swapMode=false;
+      state.swapFirst=null;
+      $("swapBtn").setAttribute("aria-pressed","false");
+      renderAll();
+      setStatus("Swap cancelled.","mut");
+    }
+  });
+  $("copyBtn").addEventListener("click",function(){
+    var text=layoutSummary(state.layout,state.sizes,state.assignment);
+    function done(ok){
+      setStatus(ok?"Layout copied to clipboard.":"Copy didn't work — select the text below and copy it yourself.",ok?"ok":"bad");
+    }
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(function(){done(true);},function(){done(false);});
+    }else{
+      var pre=$("layoutSummary");
+      var range=document.createRange();
+      range.selectNodeContents(pre);
+      var sel=window.getSelection();
+      sel.removeAllRanges();sel.addRange(range);
+      var ok=false;
+      try{ok=document.execCommand("copy");}catch(err){ok=false;}
+      sel.removeAllRanges();
+      done(ok);
+    }
+  });
+  $("resetBtn").addEventListener("click",function(){
+    state.layout="split2";
+    state.sizes=clone(LAYOUTS.split2.sizes);
+    state.assignment=clone(DEFAULT_ASSIGNMENT);
+    state.selectedTile=null;
+    state.swapMode=false;
+    state.swapFirst=null;
+    $("swapBtn").setAttribute("aria-pressed","false");
+    renderAll();
+    setStatus("Demo reset — Two-way split with the two sample tabs placed.","ok");
+  });
+
+  renderAll();
+}
+</script>
+</body>
+</html>
