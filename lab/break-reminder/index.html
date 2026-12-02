@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Break Reminder · Shipwright Studio</title>
+<meta name="description" content="Free online break-reminder timer — set a gentle work interval, count down with a progress ring, and take a guided stretch break with stats that stay on your device.">
+<link rel="canonical" href="https://shipwright-studio.pages.dev/lab/break-reminder/">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebApplication","name":"Break Reminder","url":"https://shipwright-studio.pages.dev/lab/break-reminder/","description":"Break Reminder is a free online tool that gently reminds you to stand up and move — set a work interval, follow a guided stretch break when the timer ends, and track your breaks and focus minutes for the day.","applicationCategory":"HealthApplication","operatingSystem":"Web","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}
+</script>
+<style>
+:root{--bg:#0a0c0f;--panel:#101318;--line:#1c2128;--txt:#e8e4da;--mut:#9aa3b2;--brass:#d2a24c;--ok:#5cb85c;--bad:#e06c5a}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--txt);font-family:Fraunces,Georgia,serif;line-height:1.65;padding:2rem 1.2rem 4rem;max-width:960px;margin:0 auto}
+a{color:var(--brass)}
+.nav{display:flex;gap:1.2rem;font-size:.85rem;margin-bottom:1.2rem;font-family:-apple-system,"Segoe UI",Inter,system-ui,sans-serif}
+.nav a{color:var(--mut);text-decoration:none}.nav a:hover{color:var(--brass)}
+.eyebrow{font-size:.75rem;letter-spacing:.22em;text-transform:uppercase;color:var(--mut);font-family:-apple-system,"Segoe UI",Inter,system-ui,sans-serif}
+h1{font-weight:600;font-size:clamp(2.1rem,5vw,3rem);margin:.5rem 0 .7rem}
+.define{color:var(--mut);max-width:46rem;margin-bottom:1.8rem}.define strong{color:var(--txt)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:1.4rem;margin-bottom:1.4rem}
+.cardlabel{font-size:.72rem;letter-spacing:.18em;text-transform:uppercase;color:var(--mut);margin-bottom:.8rem;font-family:-apple-system,"Segoe UI",Inter,system-ui,sans-serif}
+.ui{font-family:-apple-system,"Segoe UI",Inter,system-ui,sans-serif}
+.btn{font-size:.9rem;border:1px solid var(--line);background:transparent;color:var(--txt);border-radius:999px;padding:.5rem 1.1rem;cursor:pointer;font-family:-apple-system,"Segoe UI",Inter,system-ui,sans-serif}
+.btn:hover{border-color:var(--brass);color:var(--brass)}
+.btn.brass{border-color:var(--brass);color:var(--brass);font-size:1rem;padding:.7rem 1.6rem}
+.btn[aria-pressed="true"]{background:var(--brass);color:#0a0c0f;border-color:var(--brass)}
+.btn:disabled{opacity:.45;cursor:default}
+.btnrow{display:flex;gap:.6rem;flex-wrap:wrap;align-items:center}
+.hint{font-size:.85rem;color:var(--mut);margin-top:.6rem}
+.status{font-size:.9rem;margin-top:.9rem;min-height:1.4em}
+.status.ok{color:var(--ok)}.status.bad{color:var(--bad)}.status.mut{color:var(--mut)}
+/* timer */
+.timerwrap{display:flex;flex-direction:column;align-items:center;text-align:center;padding:.4rem 0 .2rem}
+.phaselabel{font-size:.75rem;letter-spacing:.22em;text-transform:uppercase;color:var(--brass);font-family:-apple-system,"Segoe UI",Inter,system-ui,sans-serif;margin-bottom:.6rem}
+.ringwrap{position:relative;width:240px;height:240px}
+.ringwrap svg{transform:rotate(-90deg);display:block}
+.ringtrack{fill:none;stroke:#1c2128;stroke-width:8}
+.ringarc{fill:none;stroke:var(--brass);stroke-width:8;stroke-linecap:round;transition:stroke-dashoffset 1s linear}
+.ringcentre{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.countdown{font-size:3rem;font-weight:600;line-height:1.1;font-variant-numeric:tabular-nums}
+.ringsub{font-size:.85rem;color:var(--mut);font-family:-apple-system,"Segoe UI",Inter,system-ui,sans-serif;margin-top:.2rem}
+.stretchcard{border:1px solid var(--line);border-radius:12px;padding:1rem 1.2rem;margin-top:1.2rem;max-width:26rem;width:100%;background:#0d1014;text-align:left}
+.stretchcard .sname{font-size:1.2rem;font-weight:600}
+.stretchcard .sinstr{font-size:.92rem;color:var(--mut);font-family:-apple-system,"Segoe UI",Inter,system-ui,sans-serif;margin-top:.25rem}
+.stretchcard .snav{display:flex;justify-content:space-between;align-items:center;margin-top:.8rem;font-family:-apple-system,"Segoe UI",Inter,system-ui,sans-serif}
+.stretchcard .scount{font-size:.8rem;color:var(--mut)}
+/* settings */
+.setrow{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center;margin-bottom:1rem}
+.setrow:last-child{margin-bottom:0}
+.setlabel{font-size:.85rem;color:var(--mut);min-width:7.5rem;font-family:-apple-system,"Segoe UI",Inter,system-ui,sans-serif}
+.preset{min-width:3.4rem;text-align:center}
+input[type="number"]{background:#0d1014;border:1px solid var(--line);border-radius:8px;color:var(--txt);padding:.5rem .7rem;font-size:.9rem;width:6.5rem;font-family:-apple-system,"Segoe UI",Inter,system-ui,sans-serif}
+input[type="number"]:focus{outline:2px solid var(--brass);outline-offset:1px}
+.toggle{display:inline-flex;align-items:center;gap:.5rem;font-size:.9rem;font-family:-apple-system,"Segoe UI",Inter,system-ui,sans-serif;cursor:pointer}
+.toggle input{accent-color:var(--brass);width:1.05rem;height:1.05rem}
+/* stats */
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;text-align:center}
+.stat b{display:block;font-size:1.9rem;font-weight:600;line-height:1.2}
+.stat span{font-size:.8rem;color:var(--mut);font-family:-apple-system,"Segoe UI",Inter,system-ui,sans-serif}
+.clearlink{background:none;border:none;color:var(--mut);font-size:.82rem;cursor:pointer;text-decoration:underline;font-family:-apple-system,"Segoe UI",Inter,system-ui,sans-serif;margin-top:1rem;padding:0}
+.clearlink:hover{color:var(--brass)}
+.explain{font-size:.92rem;color:var(--mut)}.explain li{margin:.4rem 0}
+.explain strong{color:var(--txt)}
+footer{margin-top:2.5rem;color:var(--mut);font-size:.85rem;font-family:-apple-system,"Segoe UI",Inter,system-ui,sans-serif}
+@media(max-width:640px){
+  .card{padding:1rem}
+  .ringwrap{width:190px;height:190px}
+  .ringwrap svg{width:190px;height:190px}
+  .countdown{font-size:2.4rem}
+  .btn.brass{width:100%;text-align:center}
+  .stats{grid-template-columns:repeat(3,1fr);gap:.5rem}
+  .stat b{font-size:1.5rem}
+  .setlabel{min-width:100%}
+}
+</style>
+</head>
+<body>
+<nav class="nav"><a href="/">Shipwright Studio</a><a href="/ideas/">Lab</a></nav>
+<p class="eyebrow">Lab · App</p>
+<h1>Break Reminder</h1>
+<p class="define"><strong>Break Reminder is a free online tool that</strong> gently reminds you to stand up and move — set a work interval, count down with a calm progress ring, and when time is up, take a short guided stretch break before returning to work. Everything below runs in your browser; your stats never leave this device.</p>
+
+<div class="card">
+<p class="cardlabel">Your timer</p>
+<div class="timerwrap">
+<p class="phaselabel" id="phaseLabel">Ready</p>
+<div class="ringwrap">
+<svg width="240" height="240" viewBox="0 0 200 200" role="img" aria-label="Break timer progress ring">
+<circle class="ringtrack" cx="100" cy="100" r="84"></circle>
+<circle class="ringarc" id="ringArc" cx="100" cy="100" r="84" stroke-dasharray="527.79" stroke-dashoffset="0"></circle>
+</svg>
+<div class="ringcentre">
+<div class="countdown" id="countdown" aria-live="off">25:00</div>
+<div class="ringsub" id="ringSub">25 min focus · 5 min break</div>
+</div>
+</div>
+
+<div class="stretchcard" id="stretchCard" hidden>
+<p class="cardlabel" style="margin-bottom:.4rem">Time to move</p>
+<p class="sname" id="stretchName"></p>
+<p class="sinstr" id="stretchInstr"></p>
+<div class="snav">
+<button class="btn" id="nextStretchBtn" type="button">Next stretch</button>
+<span class="scount" id="stretchCount"></span>
+</div>
+</div>
+
+<div class="btnrow" style="justify-content:center;margin-top:1.4rem">
+<button class="btn brass" id="startBtn" type="button">Start focus</button>
+<button class="btn" id="pauseBtn" type="button" disabled>Pause</button>
+<button class="btn" id="resetBtn" type="button">Reset</button>
+</div>
+<p class="status mut" id="status" role="status">Pick an interval below, then press Start focus.</p>
+</div>
+</div>
+
+<div class="card">
+<p class="cardlabel">Settings</p>
+<div class="setrow">
+<span class="setlabel">Work interval</span>
+<div class="btnrow" id="workPresets" role="group" aria-label="Work interval presets">
+<button class="btn preset" type="button" data-min="20">20 min</button>
+<button class="btn preset" type="button" data-min="25" aria-pressed="true">25 min</button>
+<button class="btn preset" type="button" data-min="45">45 min</button>
+<button class="btn preset" type="button" data-min="60">60 min</button>
+</div>
+<label class="ui" style="font-size:.85rem;color:var(--mut)" for="customMin">Custom</label>
+<input type="number" id="customMin" min="5" max="180" step="1" placeholder="5–180" inputmode="numeric" aria-label="Custom work interval in minutes">
+<button class="btn" id="applyCustomBtn" type="button">Apply</button>
+</div>
+<div class="setrow">
+<span class="setlabel">Break length</span>
+<div class="btnrow" id="breakPresets" role="group" aria-label="Break length presets">
+<button class="btn preset" type="button" data-min="1">1 min</button>
+<button class="btn preset" type="button" data-min="5" aria-pressed="true">5 min</button>
+<button class="btn preset" type="button" data-min="10">10 min</button>
+</div>
+</div>
+<div class="setrow">
+<span class="setlabel">Nudges</span>
+<label class="toggle"><input type="checkbox" id="soundToggle" checked> Gentle chime</label>
+<button class="btn" id="notifyBtn" type="button">Enable notifications</button>
+</div>
+<div class="setrow">
+<span class="setlabel">In the moment</span>
+<button class="btn" id="snoozeBtn" type="button" disabled>Snooze +5 min</button>
+<button class="btn" id="breakNowBtn" type="button" disabled>Take break now</button>
+<button class="btn" id="endBreakBtn" type="button" hidden>End break early</button>
+</div>
+<p class="hint ui" id="notifyHint">Notifications are optional — the timer and the break screen work fine without them.</p>
+</div>
+
+<div class="card">
+<p class="cardlabel">Today's stats · stored only on this device</p>
+<div class="stats">
+<div class="stat"><b id="statBreaks">0</b><span>breaks taken</span></div>
+<div class="stat"><b id="statStreak">0</b><span>day streak</span></div>
+<div class="stat"><b id="statFocus">0</b><span>focus minutes</span></div>
+</div>
+<button class="clearlink" id="clearStatsBtn" type="button">Clear today's stats</button>
+</div>
+
+<div class="card">
+<p class="cardlabel">How the extension would work</p>
+<ol class="explain">
+<li><strong>Idle detection.</strong> The extension notices when you have been at the keyboard for a full interval — no typing or mouse needed to prove you are working, just quiet awareness of how long you have been sitting.</li>
+<li><strong>Smart scheduling.</strong> It never interrupts a video call, a full-screen presentation, or a download in progress. If you are mid-sentence in a meeting, the nudge waits until you are free.</li>
+<li><strong>Do-not-disturb hours.</strong> Set quiet hours (evenings, weekends, focus blocks) and the reminders stay silent — the extension works around your day, not the other way round.</li>
+<li><strong>Gentle nudges.</strong> When a break is due, you get a soft chime, a small notification, and a calm break screen with a stretch to try — snooze it, take it now, or skip it. No guilt, no streak-shaming.</li>
+</ol>
+<p class="hint ui">This page is a concept demo and a working timer, not an installed extension. Nothing is installed, no activity is tracked, and your stats are stored only in this browser.</p>
+</div>
+
+<footer>Built by <a href="/">Shipwright Studio</a> · <a href="/ideas/">More Lab experiments</a></footer>
+
+<script>
+"use strict";
+/* ---- Pure logic (also exercised by node tests) ---- */
+var RING_C=527.79; /* 2 * PI * 84 */
+var STRETCHES=[
+  {name:"Neck rolls",instr:"Slowly roll your head in a wide circle, three times each way. Keep your shoulders down."},
+  {name:"Shoulder shrugs",instr:"Lift both shoulders up to your ears, hold for three seconds, then let them drop. Repeat five times."},
+  {name:"Chest opener",instr:"Clasp your hands behind your back, straighten your arms, and lift your chest. Hold for twenty seconds."},
+  {name:"Standing side bend",instr:"Stand tall, reach one arm overhead, and lean gently to the other side. Hold fifteen seconds, then switch."},
+  {name:"Wrist circles",instr:"Hold your hands out and circle your wrists slowly, ten times each way. Shake them out after."},
+  {name:"Ankle circles",instr:"Lift one foot slightly and circle the ankle ten times each way, then switch feet."},
+  {name:"Seated spinal twist",instr:"Sit tall, twist gently to the right and hold the chair back. Breathe, hold fifteen seconds, then switch."},
+  {name:"Calf raises",instr:"Stand behind your chair, rise onto your toes, hold for two seconds, and lower slowly. Repeat ten times."}
+];
+var STATS_KEY="break-reminder-stats-v1";
+
+function formatTime(totalSeconds){
+  var s=Math.max(0,Math.floor(totalSeconds));
+  var m=Math.floor(s/60),r=s%60;
+  return (m<10?"0"+m:m)+":"+(r<10?"0"+r:r);
+}
+
+function ringOffset(remaining,total){
+  if(total<=0)return RING_C;
+  var frac=Math.max(0,Math.min(1,remaining/total));
+  return Math.round(RING_C*(1-frac)*100)/100;
+}
+
+function tickCountdown(remaining){
+  var next=remaining-1;
+  return {remaining:next,finished:next<=0};
+}
+
+function nextStretchIndex(current,total){
+  if(total<=0)return 0;
+  return (current+1)%total;
+}
+
+function clampCustomMinutes(value){
+  var n=typeof value==="string"?parseInt(value,10):value;
+  if(isNaN(n)||n<5||n>180)return null;
+  return Math.floor(n);
+}
+
+function snoozeRemaining(remaining,extraSeconds){
+  return remaining+extraSeconds;
+}
+
+function localDayKey(date){
+  var y=date.getFullYear();
+  var m=String(date.getMonth()+1);
+  var d=String(date.getDate());
+  return y+"-"+(m.length<2?"0"+m:m)+"-"+(d.length<2?"0"+d:d);
+}
+
+function addDaysKey(key,days){
+  var parts=key.split("-").map(function(x){return parseInt(x,10);});
+  var dt=new Date(parts[0],parts[1]-1,parts[2]+days);
+  return localDayKey(dt);
+}
+
+function yesterdayKey(todayKey){
+  return addDaysKey(todayKey,-1);
+}
+
+function emptyStats(todayKey){
+  return {date:todayKey,breaksToday:0,focusMinutes:0,streak:0,lastBreakDate:null};
+}
+
+function rolloverStats(stats,todayKey){
+  var s=stats&&typeof stats==="object"?{
+    date:typeof stats.date==="string"?stats.date:null,
+    breaksToday:typeof stats.breaksToday==="number"?stats.breaksToday:0,
+    focusMinutes:typeof stats.focusMinutes==="number"?stats.focusMinutes:0,
+    streak:typeof stats.streak==="number"?stats.streak:0,
+    lastBreakDate:typeof stats.lastBreakDate==="string"?stats.lastBreakDate:null
+  }:null;
+  if(!s||!s.date)return emptyStats(todayKey);
+  if(s.date===todayKey)return s;
+  var fresh=emptyStats(todayKey);
+  fresh.streak=(s.lastBreakDate===yesterdayKey(todayKey))?s.streak:0;
+  fresh.lastBreakDate=s.lastBreakDate;
+  return fresh;
+}
+
+function recordBreak(stats,todayKey,focusMinutes){
+  var s=rolloverStats(stats,todayKey);
+  var mins=Math.max(0,Math.floor(focusMinutes)||0);
+  var next={
+    date:todayKey,
+    breaksToday:s.breaksToday+1,
+    focusMinutes:s.focusMinutes+mins,
+    streak:s.streak,
+    lastBreakDate:todayKey
+  };
+  if(s.lastBreakDate!==todayKey){
+    next.streak=(s.lastBreakDate===yesterdayKey(todayKey))?s.streak+1:1;
+  }
+  return next;
+}
+
+if(typeof module!=="undefined"&&module.exports){
+  module.exports={RING_C:RING_C,STRETCHES:STRETCHES,STATS_KEY:STATS_KEY,formatTime:formatTime,ringOffset:ringOffset,tickCountdown:tickCountdown,nextStretchIndex:nextStretchIndex,clampCustomMinutes:clampCustomMinutes,snoozeRemaining:snoozeRemaining,localDayKey:localDayKey,addDaysKey:addDaysKey,yesterdayKey:yesterdayKey,emptyStats:emptyStats,rolloverStats:rolloverStats,recordBreak:recordBreak};
+}
+
+/* ---- Browser UI ---- */
+if(typeof document!=="undefined"){
+  var $=function(id){return document.getElementById(id);};
+  var state={
+    workMinutes:25,
+    breakMinutes:5,
+    phase:"ready", /* ready | focus | break */
+    paused:false,
+    total:25*60,
+    remaining:25*60,
+    elapsedFocus:0,
+    stretchIndex:0,
+    timerId:null
+  };
+
+  function setStatus(msg,cls){
+    var el=$("status");
+    el.textContent=msg;
+    el.className="status "+(cls||"mut");
+  }
+
+  function todayKey(){
+    return localDayKey(new Date());
+  }
+
+  function loadStats(){
+    try{
+      var raw=window.localStorage.getItem(STATS_KEY);
+      if(!raw)return emptyStats(todayKey());
+      return rolloverStats(JSON.parse(raw),todayKey());
+    }catch(err){
+      return emptyStats(todayKey());
+    }
+  }
+
+  function saveStats(stats){
+    try{window.localStorage.setItem(STATS_KEY,JSON.stringify(stats));}catch(err){/* storage unavailable — stats just won't persist */}
+  }
+
+  var stats=loadStats();
+
+  function renderStats(){
+    $("statBreaks").textContent=stats.breaksToday;
+    $("statStreak").textContent=stats.streak;
+    $("statFocus").textContent=stats.focusMinutes;
+  }
+
+  function renderTimer(){
+    $("countdown").textContent=formatTime(state.remaining);
+    $("ringArc").setAttribute("stroke-dashoffset",String(ringOffset(state.remaining,state.total)));
+    var label=state.phase==="break"?"Break":state.phase==="focus"?(state.paused?"Paused":"Focus"):"Ready";
+    $("phaseLabel").textContent=label;
+    $("ringSub").textContent=state.phase==="break"
+      ?state.breakMinutes+" min break · stretch and breathe"
+      :state.workMinutes+" min focus · "+state.breakMinutes+" min break";
+    $("stretchCard").hidden=state.phase!=="break";
+    $("endBreakBtn").hidden=state.phase!=="break";
+    $("snoozeBtn").disabled=state.phase!=="focus";
+    $("breakNowBtn").disabled=state.phase!=="focus";
+    $("pauseBtn").disabled=state.phase!=="focus";
+    $("startBtn").textContent=state.phase==="focus"?(state.paused?"Resume":"Focus running…"):state.phase==="break"?"On break…":"Start focus";
+    $("startBtn").disabled=state.phase!=="ready"&&!(state.phase==="focus"&&state.paused);
+    if(state.phase==="break")renderStretch();
+  }
+
+  function renderStretch(){
+    var s=STRETCHES[state.stretchIndex];
+    $("stretchName").textContent=s.name;
+    $("stretchInstr").textContent=s.instr;
+    $("stretchCount").textContent="Stretch "+(state.stretchIndex+1)+" of "+STRETCHES.length;
+  }
+
+  function markPreset(groupId,minutes){
+    var group=$(groupId);
+    var btns=group.querySelectorAll("button");
+    for(var i=0;i<btns.length;i++){
+      btns[i].setAttribute("aria-pressed",parseInt(btns[i].getAttribute("data-min"),10)===minutes?"true":"false");
+    }
+  }
+
+  function stopTimer(){
+    if(state.timerId!==null){window.clearInterval(state.timerId);state.timerId=null;}
+  }
+
+  function playChime(){
+    if(!$("soundToggle").checked)return;
+    try{
+      var AC=window.AudioContext||window.webkitAudioContext;
+      if(!AC)return;
+      var ctx=new AC();
+      var notes=[659.25,523.25];
+      notes.forEach(function(freq,i){
+        var osc=ctx.createOscillator();
+        var gain=ctx.createGain();
+        osc.type="sine";
+        osc.frequency.value=freq;
+        var t=ctx.currentTime+i*0.45;
+        gain.gain.setValueAtTime(0,t);
+        gain.gain.linearRampToValueAtTime(0.12,t+0.05);
+        gain.gain.exponentialRampToValueAtTime(0.0001,t+0.9);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(t);
+        osc.stop(t+1);
+      });
+    }catch(err){/* audio unavailable — stay silent */}
+  }
+
+  function notifyBreak(){
+    try{
+      if(!("Notification" in window))return;
+      if(Notification.permission==="granted"){
+        new Notification("Break Reminder — time to move",{body:"Your focus interval is done. Stand up, stretch, and breathe for "+state.breakMinutes+" minutes."});
+      }
+    }catch(err){/* notifications unavailable — the break screen still shows */}
+  }
+
+  function enterBreak(){
+    stopTimer();
+    state.phase="break";
+    state.paused=false;
+    state.total=state.breakMinutes*60;
+    state.remaining=state.total;
+    state.stretchIndex=0;
+    playChime();
+    notifyBreak();
+    renderTimer();
+    setStatus("Break time — stretch, stand up, and breathe. The break timer is running.","ok");
+    state.timerId=window.setInterval(tick,1000);
+  }
+
+  function finishBreak(){
+    stopTimer();
+    var focusMins=Math.floor(state.elapsedFocus/60);
+    stats=recordBreak(stats,todayKey(),focusMins);
+    saveStats(stats);
+    renderStats();
+    state.phase="ready";
+    state.paused=false;
+    state.elapsedFocus=0;
+    state.total=state.workMinutes*60;
+    state.remaining=state.total;
+    renderTimer();
+    setStatus("Break complete — nicely done. "+stats.breaksToday+" break"+(stats.breaksToday===1?"":"s")+" today.","ok");
+  }
+
+  function tick(){
+    if(state.paused)return;
+    var res=tickCountdown(state.remaining);
+    state.remaining=Math.max(0,res.remaining);
+    if(state.phase==="focus")state.elapsedFocus+=1;
+    renderTimer();
+    if(res.finished){
+      if(state.phase==="focus")enterBreak();
+      else if(state.phase==="break")finishBreak();
+    }
+  }
+
+  function startFocus(){
+    if(state.phase==="break")return;
+    if(state.phase==="ready"){
+      state.total=state.workMinutes*60;
+      state.remaining=state.total;
+      state.elapsedFocus=0;
+    }
+    state.phase="focus";
+    state.paused=false;
+    stopTimer();
+    state.timerId=window.setInterval(tick,1000);
+    renderTimer();
+    setStatus("Focus running — "+state.workMinutes+" minutes until your break.","mut");
+  }
+
+  $("startBtn").addEventListener("click",function(){
+    if(state.phase==="focus"&&state.paused){
+      state.paused=false;
+      renderTimer();
+      setStatus("Focus resumed.","mut");
+      return;
+    }
+    startFocus();
+  });
+
+  $("pauseBtn").addEventListener("click",function(){
+    if(state.phase!=="focus")return;
+    state.paused=!state.paused;
+    renderTimer();
+    setStatus(state.paused?"Paused — press Resume when you are ready.":"Focus resumed.","mut");
+  });
+
+  $("resetBtn").addEventListener("click",function(){
+    stopTimer();
+    state.phase="ready";
+    state.paused=false;
+    state.elapsedFocus=0;
+    state.total=state.workMinutes*60;
+    state.remaining=state.total;
+    renderTimer();
+    setStatus("Reset — ready for a "+state.workMinutes+" minute focus interval.","mut");
+  });
+
+  $("snoozeBtn").addEventListener("click",function(){
+    if(state.phase!=="focus")return;
+    state.remaining=snoozeRemaining(state.remaining,5*60);
+    state.total+=5*60;
+    renderTimer();
+    setStatus("Snoozed — 5 more minutes of focus added.","ok");
+  });
+
+  $("breakNowBtn").addEventListener("click",function(){
+    if(state.phase!=="focus")return;
+    enterBreak();
+  });
+
+  $("endBreakBtn").addEventListener("click",function(){
+    if(state.phase!=="break")return;
+    finishBreak();
+  });
+
+  $("nextStretchBtn").addEventListener("click",function(){
+    state.stretchIndex=nextStretchIndex(state.stretchIndex,STRETCHES.length);
+    renderStretch();
+  });
+
+  $("workPresets").addEventListener("click",function(e){
+    var btn=e.target.closest("button[data-min]");
+    if(!btn)return;
+    state.workMinutes=parseInt(btn.getAttribute("data-min"),10);
+    markPreset("workPresets",state.workMinutes);
+    $("customMin").value="";
+    if(state.phase==="ready"){
+      state.total=state.workMinutes*60;
+      state.remaining=state.total;
+      renderTimer();
+    }
+    setStatus(state.phase==="focus"
+      ?"Work interval set to "+state.workMinutes+" minutes — it applies from your next focus session."
+      :"Work interval set to "+state.workMinutes+" minutes.","ok");
+  });
+
+  $("applyCustomBtn").addEventListener("click",function(){
+    var mins=clampCustomMinutes($("customMin").value);
+    if(mins===null){
+      setStatus("Enter 5–180 minutes for a custom interval.","bad");
+      return;
+    }
+    state.workMinutes=mins;
+    markPreset("workPresets",-1);
+    if(state.phase==="ready"){
+      state.total=state.workMinutes*60;
+      state.remaining=state.total;
+      renderTimer();
+    }
+    setStatus(state.phase==="focus"
+      ?"Custom interval set to "+mins+" minutes — it applies from your next focus session."
+      :"Custom interval set to "+mins+" minutes.","ok");
+  });
+
+  $("breakPresets").addEventListener("click",function(e){
+    var btn=e.target.closest("button[data-min]");
+    if(!btn)return;
+    state.breakMinutes=parseInt(btn.getAttribute("data-min"),10);
+    markPreset("breakPresets",state.breakMinutes);
+    if(state.phase==="ready")renderTimer();
+    setStatus("Break length set to "+state.breakMinutes+" minute"+(state.breakMinutes===1?"":"s")+".","ok");
+  });
+
+  $("notifyBtn").addEventListener("click",function(){
+    if(!("Notification" in window)){
+      $("notifyHint").textContent="This browser doesn't support notifications — the timer and the break screen still work fine.";
+      setStatus("Notifications aren't supported in this browser.","bad");
+      return;
+    }
+    if(Notification.permission==="granted"){
+      $("notifyHint").textContent="Notifications are on — you'll get a gentle nudge when a break is due.";
+      setStatus("Notifications are already on.","ok");
+      return;
+    }
+    try{
+      var result=Notification.requestPermission();
+      if(result&&typeof result.then==="function"){
+        result.then(function(perm){
+          if(perm==="granted"){
+            $("notifyHint").textContent="Notifications are on — you'll get a gentle nudge when a break is due.";
+            setStatus("Notifications enabled.","ok");
+          }else{
+            $("notifyHint").textContent="Notifications are off — the timer still works, you'll just see the break screen here.";
+            setStatus("Notifications are off — the timer still works, you'll just see the break screen here.","mut");
+          }
+        });
+      }else{
+        setStatus("Notification permission was requested — check your browser's prompt.","mut");
+      }
+    }catch(err){
+      setStatus("Notifications couldn't be enabled — the timer still works.","bad");
+    }
+  });
+
+  $("clearStatsBtn").addEventListener("click",function(){
+    stats=emptyStats(todayKey());
+    saveStats(stats);
+    renderStats();
+    setStatus("Today's stats cleared.","mut");
+  });
+
+  renderStats();
+  renderTimer();
+}
+</script>
+</body>
+</html>

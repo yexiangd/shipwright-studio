@@ -1,0 +1,800 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Shot Cropper · Shipwright Studio</title>
+<meta name="description" content="Free online screenshot cropper demo — drag to crop a screenshot, annotate it with arrows, highlights and blur, then download the finished PNG. See how the extension concept works.">
+<link rel="canonical" href="https://shipwright-studio.pages.dev/lab/shot-cropper/">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebApplication","name":"Shot Cropper","url":"https://shipwright-studio.pages.dev/lab/shot-cropper/","description":"Shot Cropper is a free online tool that crops a screenshot to exactly the part that matters and annotates it with arrows, highlights, text and blur, then downloads the finished PNG.","applicationCategory":"MultimediaApplication","operatingSystem":"Web","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}
+</script>
+<style>
+:root{--bg:#0a0c0f;--panel:#101318;--line:#1c2128;--txt:#e8e4da;--mut:#9aa3b2;--brass:#d2a24c;--ok:#5cb85c;--bad:#e06c5a}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--txt);font-family:Fraunces,Georgia,serif;line-height:1.65;padding:2rem 1.2rem 4rem;max-width:960px;margin:0 auto}
+a{color:var(--brass)}
+.nav{display:flex;gap:1.2rem;font-size:.85rem;margin-bottom:1.2rem;font-family:-apple-system,"Segoe UI",Inter,system-ui,sans-serif}
+.nav a{color:var(--mut);text-decoration:none}.nav a:hover{color:var(--brass)}
+.eyebrow{font-size:.75rem;letter-spacing:.22em;text-transform:uppercase;color:var(--mut);font-family:-apple-system,"Segoe UI",Inter,system-ui,sans-serif}
+h1{font-weight:600;font-size:clamp(2.1rem,5vw,3rem);margin:.5rem 0 .7rem}
+.define{color:var(--mut);max-width:46rem;margin-bottom:1.8rem}.define strong{color:var(--txt)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:1.4rem;margin-bottom:1.4rem}
+.cardlabel{font-size:.72rem;letter-spacing:.18em;text-transform:uppercase;color:var(--mut);margin-bottom:.8rem;font-family:-apple-system,"Segoe UI",Inter,system-ui,sans-serif}
+.ui{font-family:-apple-system,"Segoe UI",Inter,system-ui,sans-serif}
+.btn{font-size:.9rem;border:1px solid var(--line);background:transparent;color:var(--txt);border-radius:999px;padding:.5rem 1.1rem;cursor:pointer;font-family:-apple-system,"Segoe UI",Inter,system-ui,sans-serif}
+.btn:hover{border-color:var(--brass);color:var(--brass)}
+.btn.brass{border-color:var(--brass);color:var(--brass);font-size:1rem;padding:.7rem 1.6rem}
+.btn.small{font-size:.82rem;padding:.35rem .85rem}
+.btn.active{background:var(--brass);border-color:var(--brass);color:#0a0c0f}
+.btn.danger:hover{border-color:var(--bad);color:var(--bad)}
+.btn:disabled{opacity:.45;cursor:default}
+.btnrow{display:flex;gap:.6rem;flex-wrap:wrap;align-items:center}
+.toolgroup{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center;margin-bottom:.7rem}
+.toolgroup .grouplabel{font-size:.8rem;color:var(--mut);margin-right:.2rem;min-width:74px}
+.hint{font-size:.85rem;color:var(--mut);margin-top:.6rem}
+.status{font-size:.9rem;margin-top:.9rem;min-height:1.4em}
+.status.ok{color:var(--ok)}.status.bad{color:var(--bad)}.status.mut{color:var(--mut)}
+.canvaswrap{position:relative;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#0d1014}
+.canvaswrap canvas{display:block;width:100%;height:auto;touch-action:none;cursor:crosshair}
+.sampletag{position:absolute;top:.7rem;left:.7rem;font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:var(--brass);border:1px solid var(--brass);border-radius:999px;padding:.15rem .6rem;background:rgba(10,12,15,.75);font-family:-apple-system,"Segoe UI",Inter,system-ui,sans-serif;pointer-events:none}
+.readout{font-size:.85rem;color:var(--mut);font-family:-apple-system,"Segoe UI",Inter,system-ui,sans-serif}
+.readout b{color:var(--brass);font-weight:500}
+.previewwrap{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#0d1014}
+.previewwrap canvas{display:block;width:100%;height:auto;touch-action:none;cursor:grab}
+.previewwrap canvas.panning{cursor:grabbing}
+.zoomrow{display:flex;gap:.8rem;align-items:center;margin-top:.9rem;flex-wrap:wrap}
+.zoomrow label{font-size:.85rem;color:var(--mut);white-space:nowrap}
+.zoomrow input[type=range]{flex:1;min-width:140px;accent-color:var(--brass)}
+.zoomval{font-size:.85rem;color:var(--brass);min-width:3.2rem;text-align:right}
+.annlist{list-style:none;font-size:.9rem;font-family:-apple-system,"Segoe UI",Inter,system-ui,sans-serif}
+.annlist li{display:flex;align-items:center;gap:.7rem;padding:.45rem .2rem;border-bottom:1px solid var(--line)}
+.annlist li:last-child{border-bottom:0}
+.annlist .swatch{width:12px;height:12px;border-radius:3px;flex:0 0 auto}
+.annlist .desc{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--mut)}
+.annlist .desc b{color:var(--txt);font-weight:500}
+.annlist button{background:none;border:0;color:var(--mut);cursor:pointer;font-size:1rem;line-height:1;padding:.2rem .4rem}
+.annlist button:hover{color:var(--bad)}
+.empty{color:var(--mut);font-size:.95rem;padding:.6rem 0}
+.explain{font-size:.92rem;color:var(--mut)}.explain li{margin:.4rem 0}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;margin-bottom:1rem}
+.step b{display:block;color:var(--brass);font-size:1.4rem;font-weight:600}
+.step span{font-size:.86rem;color:var(--mut);font-family:-apple-system,"Segoe UI",Inter,system-ui,sans-serif}
+footer{margin-top:2.5rem;color:var(--mut);font-size:.85rem;font-family:-apple-system,"Segoe UI",Inter,system-ui,sans-serif}
+@media(max-width:640px){
+  .card{padding:1rem}
+  .steps{grid-template-columns:1fr 1fr}
+  .btn.brass{width:100%;text-align:center}
+  .toolgroup .grouplabel{min-width:0;width:100%}
+}
+</style>
+</head>
+<body>
+<nav class="nav"><a href="/">Shipwright Studio</a><a href="/ideas/">Lab</a></nav>
+<p class="eyebrow">Lab · Extension concept</p>
+<h1>Shot Cropper</h1>
+<p class="define"><strong>Shot Cropper is a free online tool that</strong> crops a screenshot to exactly the part that matters and annotates it with arrows, highlights, text and blur, then downloads the finished PNG — so a bug report or a design note shows the one thing it needs to show, and nothing else. Try the idea below with a sample screenshot, no install needed.</p>
+
+<div class="card">
+<p class="cardlabel">Tools — pick one, then drag on the screenshot</p>
+<div class="toolgroup ui">
+<span class="grouplabel">Tool</span>
+<button class="btn small active" data-tool="select" type="button">Select crop</button>
+<button class="btn small" data-tool="arrow" type="button">Arrow</button>
+<button class="btn small" data-tool="rect" type="button">Rectangle</button>
+<button class="btn small" data-tool="highlight" type="button">Highlight</button>
+<button class="btn small" data-tool="text" type="button">Text</button>
+<button class="btn small" data-tool="blur" type="button">Blur</button>
+</div>
+<div class="toolgroup ui">
+<span class="grouplabel">Aspect ratio</span>
+<button class="btn small active" data-ratio="free" type="button">Free</button>
+<button class="btn small" data-ratio="16:9" type="button">16 : 9</button>
+<button class="btn small" data-ratio="4:3" type="button">4 : 3</button>
+<button class="btn small" data-ratio="1:1" type="button">1 : 1</button>
+</div>
+<div class="btnrow">
+<button class="btn small" id="undoBtn" type="button">Undo annotation</button>
+<button class="btn small danger" id="clearAnnBtn" type="button">Clear annotations</button>
+<span class="readout" id="sizeReadout">No crop selected yet.</span>
+</div>
+<p class="hint ui" id="toolHint">Drag on the screenshot to select a crop region. Drag a corner or edge to resize it; drag inside it to move it.</p>
+</div>
+
+<div class="card">
+<p class="cardlabel">Sample screenshot — drag to crop, annotate, or both</p>
+<div class="canvaswrap">
+<canvas id="mainCanvas" width="1200" height="800" aria-label="Sample screenshot. Drag to select a crop region or draw an annotation."></canvas>
+<span class="sampletag">Sample screenshot</span>
+</div>
+<p class="hint ui">The screenshot is drawn by this demo — a mock browser page with a photo section, so there is something worth cropping and pointing at.</p>
+</div>
+
+<div class="card">
+<p class="cardlabel">Crop preview &amp; export</p>
+<div class="previewwrap">
+<canvas id="previewCanvas" width="640" height="420" aria-label="Live preview of the cropped and annotated result"></canvas>
+</div>
+<div class="zoomrow ui">
+<label for="zoomRange">Zoom</label>
+<input type="range" id="zoomRange" min="1" max="4" step="0.25" value="1" aria-label="Preview zoom">
+<span class="zoomval" id="zoomVal">1.00&times;</span>
+<span class="hint" style="margin-top:0" id="panHint">Drag the preview to pan when zoomed in.</span>
+</div>
+<div class="btnrow" style="margin-top:1rem">
+<button class="btn brass" id="downloadBtn" type="button">Download PNG</button>
+<button class="btn" id="copyBtn" type="button">Copy to clipboard</button>
+</div>
+<p class="status mut" id="exportStatus" role="status">Drag a crop region above to enable export — the preview shows the full image until then.</p>
+</div>
+
+<div class="card">
+<p class="cardlabel">Annotations</p>
+<ul class="annlist" id="annList"></ul>
+<p class="empty" id="annEmpty">No annotations yet. Pick Arrow, Rectangle, Highlight, Text or Blur above and drag on the screenshot.</p>
+</div>
+
+<div class="card">
+<p class="cardlabel">How the extension would work</p>
+<div class="steps ui">
+<div class="step"><b>1</b><span>Capture — one shortcut grabs the visible tab, a region, or the full page.</span></div>
+<div class="step"><b>2</b><span>Crop — drag to keep only the part that matters.</span></div>
+<div class="step"><b>3</b><span>Annotate — arrows, highlights, text and blur, right on the shot.</span></div>
+<div class="step"><b>4</b><span>Share — copy to clipboard, download, or send a link.</span></div>
+</div>
+<ul class="explain">
+<li><strong style="color:var(--txt)">This demo is a concept, not a real extension.</strong> The screenshot above is drawn by the page itself — there is no extension to install and nothing here can capture your real screen.</li>
+<li><strong style="color:var(--txt)">A real extension uses the browser's capture API</strong> to grab the visible tab, then opens the same crop-and-annotate editor in a popup or a full tab.</li>
+<li><strong style="color:var(--txt)">The shortcut is the habit.</strong> One keystroke from capture to annotated image is what makes people reach for it instead of pasting a full-screen grab and typing "see the top right".</li>
+</ul>
+</div>
+
+<div class="card">
+<p class="cardlabel">What stays on this page</p>
+<ul class="explain">
+<li><strong style="color:var(--txt)">Nothing is uploaded.</strong> Cropping, annotating and exporting all run in your browser. The image never leaves this page.</li>
+<li><strong style="color:var(--txt)">The screenshot is sample data.</strong> Every pixel of it is drawn by the demo for the demo — it is not a capture of anything real.</li>
+<li><strong style="color:var(--txt)">Annotations are not saved.</strong> Reload the page and they are gone; download the PNG if you want to keep the result.</li>
+</ul>
+</div>
+
+<footer>Built by <a href="/">Shipwright Studio</a> · <a href="/ideas/">More Lab experiments</a></footer>
+
+<script>
+"use strict";
+/* ---- Pure logic (also exercised by node tests) ---- */
+var IMG_W=1200, IMG_H=800, MIN_SEL=8, HANDLE_PX=12;
+
+function escapeHtml(s){
+  return String(s==null?"":s)
+    .replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")
+    .replace(/"/g,"&quot;").replace(/'/g,"&#39;");
+}
+
+/* Normalise two drag points into a {x,y,w,h} rect, enforcing a minimum size. */
+function normalizeRect(x1,y1,x2,y2,minSize){
+  var m=minSize==null?MIN_SEL:minSize;
+  var x=Math.min(x1,x2), y=Math.min(y1,y2);
+  var w=Math.max(m,Math.abs(x2-x1)), h=Math.max(m,Math.abs(y2-y1));
+  return{x:x,y:y,w:w,h:h};
+}
+
+/* Clamp a rect to an aspect ratio (w/h), keeping its centre. ratio=null means free. */
+function clampRectToRatio(rect,ratio){
+  if(!ratio)return{x:rect.x,y:rect.y,w:rect.w,h:rect.h};
+  var cx=rect.x+rect.w/2, cy=rect.y+rect.h/2;
+  var w=rect.w, h=rect.h;
+  if(w/h>ratio)w=h*ratio; else h=w/ratio;
+  return{x:cx-w/2,y:cy-h/2,w:w,h:h};
+}
+
+/* Clamp a rect inside the image bounds, preserving as much size as possible. */
+function clampRectToBounds(rect,W,H){
+  var r={x:rect.x,y:rect.y,w:rect.w,h:rect.h};
+  if(r.x<0){r.w+=r.x;r.x=0;}
+  if(r.y<0){r.h+=r.y;r.y=0;}
+  if(r.x+r.w>W)r.w=W-r.x;
+  if(r.y+r.h>H)r.h=H-r.y;
+  r.w=Math.max(MIN_SEL,r.w); r.h=Math.max(MIN_SEL,r.h);
+  if(r.x+r.w>W){r.x=W-r.w;}
+  if(r.y+r.h>H){r.y=H-r.h;}
+  return r;
+}
+
+/*
+ * Resize a selection by dragging a handle ('nw','n','ne','e','se','s','sw','w').
+ * The opposite corner/edge is the anchor and stays fixed; with a ratio the
+ * secondary dimension follows the primary one.
+ */
+function resizeSelection(sel,handle,px,py,ratio,W,H){
+  var r={x:sel.x,y:sel.y,w:sel.w,h:sel.h};
+  var ax,ay;
+  switch(handle){
+    case "nw": ax=r.x+r.w; ay=r.y+r.h; break;
+    case "ne": ax=r.x;     ay=r.y+r.h; break;
+    case "sw": ax=r.x+r.w; ay=r.y;     break;
+    case "se": ax=r.x;     ay=r.y;     break;
+    case "n":  ax=r.x+r.w/2; ay=r.y+r.h; break;
+    case "s":  ax=r.x+r.w/2; ay=r.y;     break;
+    case "w":  ax=r.x+r.w; ay=r.y+r.h/2; break;
+    case "e":  ax=r.x;     ay=r.y+r.h/2; break;
+    default: return r;
+  }
+  var w,h;
+  if(handle.length===2){
+    w=Math.abs(px-ax); h=Math.abs(py-ay);
+    if(ratio){ if(w/ratio>=h)h=w/ratio; else w=h*ratio; }
+    r.w=Math.max(MIN_SEL,w); r.h=Math.max(MIN_SEL,h);
+    r.x=(handle[1]==="e")?ax:ax-r.w;
+    r.y=(handle[0]==="s")?ay:ay-r.h;
+  }else if(handle==="e"||handle==="w"){
+    w=Math.abs(px-ax);
+    h=ratio? w/ratio : r.h;
+    r.w=Math.max(MIN_SEL,w); r.h=Math.max(MIN_SEL,h);
+    r.x=(handle==="e")?ax:ax-r.w;
+    r.y=ay-r.h/2;
+  }else{
+    h=Math.abs(py-ay);
+    w=ratio? h*ratio : r.w;
+    r.w=Math.max(MIN_SEL,w); r.h=Math.max(MIN_SEL,h);
+    r.x=ax-r.w/2;
+    r.y=(handle==="s")?ay:ay-r.h;
+  }
+  return clampRectToBounds(r,W==null?IMG_W:W,H==null?IMG_H:H);
+}
+
+/* Positions of the 8 resize handles for a selection rect. */
+function handlePositions(rect){
+  var cx=rect.x+rect.w/2, cy=rect.y+rect.h/2;
+  return{
+    nw:{x:rect.x,y:rect.y}, n:{x:cx,y:rect.y}, ne:{x:rect.x+rect.w,y:rect.y},
+    e:{x:rect.x+rect.w,y:cy}, se:{x:rect.x+rect.w,y:rect.y+rect.h},
+    s:{x:cx,y:rect.y+rect.h}, sw:{x:rect.x,y:rect.y+rect.h}, w:{x:rect.x,y:cy}
+  };
+}
+
+/* Which handle (if any) is under point (px,py), within tol image px. */
+function hitHandle(rect,px,py,tol){
+  var t=tol==null?HANDLE_PX:tol;
+  var pos=handlePositions(rect);
+  var best=null,bestD=Infinity;
+  for(var k in pos){
+    var d=Math.max(Math.abs(px-pos[k].x),Math.abs(py-pos[k].y));
+    if(d<=t&&d<bestD){best=k;bestD=d;}
+  }
+  return best;
+}
+
+function pointInRect(rect,px,py){
+  return px>=rect.x&&px<=rect.x+rect.w&&py>=rect.y&&py<=rect.y+rect.h;
+}
+
+function cropArea(rect){ return Math.round(rect.w)*Math.round(rect.h); }
+
+/* Preview transform: scale + offset to draw a crop into a view at a zoom level. */
+function previewTransform(cropW,cropH,viewW,viewH,zoom){
+  var scale=Math.min(viewW/cropW,viewH/cropH)*zoom;
+  var dw=cropW*scale, dh=cropH*scale;
+  return{scale:scale,dw:dw,dh:dh,dx:(viewW-dw)/2,dy:(viewH-dh)/2};
+}
+
+/* Clamp a pan offset so the zoomed image cannot be dragged past the view edges. */
+function clampPan(panX,panY,scaledW,scaledH,viewW,viewH){
+  var maxX=Math.max(0,(scaledW-viewW)/2), maxY=Math.max(0,(scaledH-viewH)/2);
+  return{
+    x:Math.max(-maxX,Math.min(maxX,panX)),
+    y:Math.max(-maxY,Math.min(maxY,panY))
+  };
+}
+
+/* Arrowhead geometry: tip plus two base points, symmetric about the shaft. */
+function arrowHeadPoints(x1,y1,x2,y2,size){
+  var angle=Math.atan2(y2-y1,x2-x1);
+  var spread=0.436; // ~25 degrees
+  return{
+    tip:{x:x2,y:y2},
+    left:{x:x2-size*Math.cos(angle-spread),y:y2-size*Math.sin(angle-spread)},
+    right:{x:x2-size*Math.cos(angle+spread),y:y2-size*Math.sin(angle+spread)}
+  };
+}
+
+/* Pixelation grid for a blur region: how many blocks across/down. */
+function pixelateBlocks(w,h,block){
+  var b=Math.max(2,Math.round(block)||12);
+  return{cols:Math.max(1,Math.round(w/b)),rows:Math.max(1,Math.round(h/b)),block:b};
+}
+
+var ANN_TYPES=["arrow","rect","highlight","text","blur"];
+
+function validateAnnotation(a){
+  if(!a||ANN_TYPES.indexOf(a.type)===-1)return"Unknown annotation type.";
+  if(a.type==="text"){
+    if(!String(a.text||"").trim())return"Text annotations need some text.";
+    return null;
+  }
+  var w=Math.abs(a.w||0), h=Math.abs(a.h||0);
+  if(a.type==="arrow"){
+    if(Math.sqrt(w*w+h*h)<8)return"That arrow is too short — drag a longer line.";
+    return null;
+  }
+  if(w<4||h<4)return"That annotation is too small — drag a bigger region.";
+  return null;
+}
+
+function annotationSummary(a){
+  if(!a)return"";
+  var r=normalizeRect(a.x,a.y,a.x+(a.w||0),a.y+(a.h||0),0);
+  switch(a.type){
+    case "arrow": return"Arrow — "+Math.round(Math.sqrt(a.w*a.w+a.h*a.h))+" px long";
+    case "rect": return"Rectangle — "+Math.round(r.w)+" × "+Math.round(r.h)+" px";
+    case "highlight": return"Highlight — "+Math.round(r.w)+" × "+Math.round(r.h)+" px";
+    case "text": return"Text — \u201c"+String(a.text||"").slice(0,40)+"\u201d";
+    case "blur": return"Blur — "+Math.round(r.w)+" × "+Math.round(r.h)+" px";
+    default: return a.type;
+  }
+}
+
+if(typeof module!=="undefined"&&module.exports){
+  module.exports={escapeHtml:escapeHtml,normalizeRect:normalizeRect,clampRectToRatio:clampRectToRatio,
+    clampRectToBounds:clampRectToBounds,resizeSelection:resizeSelection,handlePositions:handlePositions,
+    hitHandle:hitHandle,pointInRect:pointInRect,cropArea:cropArea,previewTransform:previewTransform,
+    clampPan:clampPan,arrowHeadPoints:arrowHeadPoints,pixelateBlocks:pixelateBlocks,
+    validateAnnotation:validateAnnotation,annotationSummary:annotationSummary,
+    ANN_TYPES:ANN_TYPES,IMG_W:IMG_W,IMG_H:IMG_H,MIN_SEL:MIN_SEL};
+}
+
+/* ---- Sample screenshot (drawn with canvas primitives) ---- */
+function drawSample(ctx,W,H){
+  // Page background
+  ctx.fillStyle="#f4f1ea"; ctx.fillRect(0,0,W,H);
+  // Browser chrome
+  ctx.fillStyle="#23272e"; ctx.fillRect(0,0,W,52);
+  ["#e06c5a","#d2a24c","#5cb85c"].forEach(function(c,i){
+    ctx.fillStyle=c; ctx.beginPath(); ctx.arc(28+i*26,26,7,0,Math.PI*2); ctx.fill();
+  });
+  ctx.fillStyle="#101318";
+  ctx.beginPath(); ctx.roundRect(110,12,W-220,28,14); ctx.fill();
+  ctx.fillStyle="#9aa3b2"; ctx.font="15px -apple-system, 'Segoe UI', sans-serif";
+  ctx.fillText("https://example.com/mountain-cabin-weekend",128,31);
+  // Page nav
+  ctx.fillStyle="#ffffff"; ctx.fillRect(0,52,W,54);
+  ctx.fillStyle="#1c2128"; ctx.font="600 22px Fraunces, Georgia, serif";
+  ctx.fillText("Alpine Stays",40,88);
+  ctx.fillStyle="#9aa3b2"; ctx.font="15px -apple-system, 'Segoe UI', sans-serif";
+  ["Cabins","Trails","Pricing","About"].forEach(function(t,i){ ctx.fillText(t,560+i*110,88); });
+  ctx.fillStyle="#d2a24c"; ctx.beginPath(); ctx.roundRect(W-170,66,130,28,14); ctx.fill();
+  ctx.fillStyle="#0a0c0f"; ctx.fillText("Book now",W-148,85);
+  // Hero photo: sky, sun, mountains, lake
+  var sky=ctx.createLinearGradient(0,106,0,430);
+  sky.addColorStop(0,"#7fb2d9"); sky.addColorStop(0.6,"#cfe3ef"); sky.addColorStop(1,"#f2d8a7");
+  ctx.fillStyle=sky; ctx.fillRect(40,124,W-80,300);
+  ctx.fillStyle="#f6c453"; ctx.beginPath(); ctx.arc(980,190,42,0,Math.PI*2); ctx.fill();
+  ctx.fillStyle="#5d7a8c";
+  ctx.beginPath(); ctx.moveTo(40,424); ctx.lineTo(300,220); ctx.lineTo(560,424); ctx.closePath(); ctx.fill();
+  ctx.fillStyle="#3f5a6b";
+  ctx.beginPath(); ctx.moveTo(380,424); ctx.lineTo(700,180); ctx.lineTo(1040,424); ctx.closePath(); ctx.fill();
+  ctx.fillStyle="#ffffff";
+  ctx.beginPath(); ctx.moveTo(700,180); ctx.lineTo(640,250); ctx.lineTo(700,232); ctx.lineTo(760,250); ctx.closePath(); ctx.fill();
+  ctx.fillStyle="#7fa8c4"; ctx.fillRect(40,424,W-80,0); // lake line
+  ctx.fillStyle="#8fb6cf"; ctx.fillRect(40,400,W-80,24);
+  // Hero headline bars (overlaid on the photo, bottom-left)
+  ctx.fillStyle="rgba(10,12,15,0.72)"; ctx.fillRect(64,300,470,86);
+  ctx.fillStyle="#ffffff"; ctx.font="600 30px Fraunces, Georgia, serif";
+  ctx.fillText("A cabin above the clouds",84,336);
+  ctx.fillStyle="#d2a24c"; ctx.font="16px -apple-system, 'Segoe UI', sans-serif";
+  ctx.fillText("From $189 / night · Sleeps 6",84,366);
+  // Three listing cards
+  var cardY=470;
+  for(var i=0;i<3;i++){
+    var x=40+i*380;
+    ctx.fillStyle="#ffffff";
+    ctx.beginPath(); ctx.roundRect(x,cardY,340,220,12); ctx.fill();
+    ctx.strokeStyle="#e3ded2"; ctx.lineWidth=1; ctx.stroke();
+    var g=ctx.createLinearGradient(x,cardY,x+340,cardY+120);
+    g.addColorStop(0,["#c98a5e","#7fa8c4","#8a9a6b"][i]);
+    g.addColorStop(1,["#e8b48a","#b8d0de","#b5c49a"][i]);
+    ctx.fillStyle=g; ctx.fillRect(x,cardY,340,120);
+    ctx.fillStyle="#1c2128"; ctx.font="600 19px Fraunces, Georgia, serif";
+    ctx.fillText(["Pine Ridge Cabin","Lakeview Loft","Meadow House"][i],x+18,cardY+152);
+    ctx.fillStyle="#9aa3b2"; ctx.font="14px -apple-system, 'Segoe UI', sans-serif";
+    ctx.fillText(["2 beds · 1 bath · $189","3 beds · 2 baths · $240","4 beds · 2 baths · $310"][i],x+18,cardY+180);
+    ctx.fillStyle="#d2a24c"; ctx.font="600 15px -apple-system, 'Segoe UI', sans-serif";
+    ctx.fillText("★ 4.9 (128 reviews)",x+18,cardY+206);
+  }
+  // Footer strip
+  ctx.fillStyle="#1c2128"; ctx.fillRect(0,724,W,76);
+  ctx.fillStyle="#9aa3b2"; ctx.font="14px -apple-system, 'Segoe UI', sans-serif";
+  ctx.fillText("Alpine Stays — Cabins, trails and slow mornings since 2016.",40,762);
+  ctx.fillText("Prices include taxes. Free cancellation within 48 hours.",40,786);
+}
+
+/* ---- Browser UI ---- */
+if(typeof document!=="undefined"){
+  var $=function(id){return document.getElementById(id);};
+  var BRASS="#d2a24c", RED="#e06c5a";
+  var mainCanvas=$("mainCanvas"), previewCanvas=$("previewCanvas");
+  var mctx=mainCanvas.getContext("2d"), pctx=previewCanvas.getContext("2d");
+  var sourceCanvas=document.createElement("canvas");
+  sourceCanvas.width=IMG_W; sourceCanvas.height=IMG_H;
+  drawSample(sourceCanvas.getContext("2d"),IMG_W,IMG_H);
+
+  var tool="select", ratio=null; // ratio: null = free, else w/h
+  var crop=null;                 // {x,y,w,h} in image coords
+  var annotations=[];            // {type,x,y,w,h,text?}
+  var zoom=1, panX=0, panY=0;
+  var drag=null;                 // in-progress drag state
+
+  var TOOL_HINTS={
+    select:"Drag on the screenshot to select a crop region. Drag a corner or edge to resize it; drag inside it to move it.",
+    arrow:"Drag on the screenshot to draw an arrow pointing at something.",
+    rect:"Drag on the screenshot to draw a rectangle around something.",
+    highlight:"Drag on the screenshot to highlight a region.",
+    text:"Click on the screenshot to place a text label.",
+    blur:"Drag on the screenshot to blur (pixelate) a region — handy for names or prices."
+  };
+
+  function toImageCoords(canvas,e){
+    var r=canvas.getBoundingClientRect();
+    var sx=canvas.width/r.width, sy=canvas.height/r.height;
+    return{x:(e.clientX-r.left)*sx, y:(e.clientY-r.top)*sy};
+  }
+
+  function setStatus(msg,cls){
+    var el=$("exportStatus");
+    el.textContent=msg;
+    el.className="status "+(cls||"mut");
+  }
+
+  /* --- annotation drawing (shared by main canvas and preview) --- */
+  function pixelateRegion(ctx,img,rect){
+    var r=normalizeRect(rect.x,rect.y,rect.x+rect.w,rect.y+rect.h,1);
+    var grid=pixelateBlocks(r.w,r.h,12);
+    var tiny=document.createElement("canvas");
+    tiny.width=grid.cols; tiny.height=grid.rows;
+    var tctx=tiny.getContext("2d");
+    tctx.drawImage(img,r.x,r.y,r.w,r.h,0,0,grid.cols,grid.rows);
+    ctx.save();
+    ctx.imageSmoothingEnabled=false;
+    ctx.drawImage(tiny,0,0,grid.cols,grid.rows,r.x,r.y,r.w,r.h);
+    ctx.restore();
+  }
+
+  function drawAnnotation(ctx,a,img){
+    if(a.type==="blur"){ pixelateRegion(ctx,img,a); return; }
+    var r=normalizeRect(a.x,a.y,a.x+(a.w||0),a.y+(a.h||0),0);
+    ctx.save();
+    if(a.type==="arrow"){
+      var head=arrowHeadPoints(a.x,a.y,a.x+a.w,a.y+a.h,16);
+      ctx.strokeStyle=BRASS; ctx.fillStyle=BRASS; ctx.lineWidth=4; ctx.lineCap="round";
+      ctx.beginPath(); ctx.moveTo(a.x,a.y); ctx.lineTo(a.x+a.w,a.y+a.h); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(head.tip.x,head.tip.y);
+      ctx.lineTo(head.left.x,head.left.y); ctx.lineTo(head.right.x,head.right.y);
+      ctx.closePath(); ctx.fill();
+    }else if(a.type==="rect"){
+      ctx.strokeStyle=RED; ctx.lineWidth=4;
+      ctx.strokeRect(r.x,r.y,r.w,r.h);
+    }else if(a.type==="highlight"){
+      ctx.fillStyle="rgba(210,162,76,0.35)";
+      ctx.fillRect(r.x,r.y,r.w,r.h);
+      ctx.strokeStyle=BRASS; ctx.lineWidth=2; ctx.setLineDash([8,6]);
+      ctx.strokeRect(r.x,r.y,r.w,r.h);
+    }else if(a.type==="text"){
+      ctx.font="600 28px Fraunces, Georgia, serif";
+      var w=ctx.measureText(a.text).width+28;
+      ctx.fillStyle=BRASS;
+      ctx.beginPath(); ctx.roundRect(a.x,a.y-36,w,44,8); ctx.fill();
+      ctx.fillStyle="#0a0c0f";
+      ctx.fillText(a.text,a.x+14,a.y-6);
+    }
+    ctx.restore();
+  }
+
+  function drawAnnotations(ctx,img,offsetX,offsetY,clipRect){
+    ctx.save();
+    if(clipRect){ ctx.beginPath(); ctx.rect(clipRect.x,clipRect.y,clipRect.w,clipRect.h); ctx.clip(); }
+    ctx.translate(offsetX||0,offsetY||0);
+    // Blur first (it repaints image pixels), then vector marks on top.
+    annotations.forEach(function(a){ if(a.type==="blur")drawAnnotation(ctx,a,img); });
+    annotations.forEach(function(a){ if(a.type!=="blur")drawAnnotation(ctx,a,img); });
+    ctx.restore();
+  }
+
+  /* --- main canvas render --- */
+  function drawSelectionOverlay(){
+    if(!crop)return;
+    mctx.save();
+    mctx.fillStyle="rgba(10,12,15,0.45)";
+    mctx.beginPath();
+    mctx.rect(0,0,IMG_W,IMG_H);
+    mctx.rect(crop.x,crop.y,crop.w,crop.h);
+    mctx.fill("evenodd");
+    mctx.strokeStyle=BRASS; mctx.lineWidth=2;
+    mctx.strokeRect(crop.x,crop.y,crop.w,crop.h);
+    // Rule-of-thirds guides inside the selection
+    mctx.strokeStyle="rgba(210,162,76,0.5)"; mctx.lineWidth=1; mctx.setLineDash([6,6]);
+    mctx.beginPath();
+    mctx.moveTo(crop.x+crop.w/3,crop.y); mctx.lineTo(crop.x+crop.w/3,crop.y+crop.h);
+    mctx.moveTo(crop.x+2*crop.w/3,crop.y); mctx.lineTo(crop.x+2*crop.w/3,crop.y+crop.h);
+    mctx.moveTo(crop.x,crop.y+crop.h/3); mctx.lineTo(crop.x+crop.w,crop.y+crop.h/3);
+    mctx.moveTo(crop.x,crop.y+2*crop.h/3); mctx.lineTo(crop.x+crop.w,crop.y+2*crop.h/3);
+    mctx.stroke();
+    mctx.setLineDash([]);
+    // Handles
+    var pos=handlePositions(crop);
+    mctx.fillStyle="#ffffff"; mctx.strokeStyle=BRASS; mctx.lineWidth=2;
+    for(var k in pos){
+      mctx.beginPath();
+      mctx.rect(pos[k].x-HANDLE_PX/2,pos[k].y-HANDLE_PX/2,HANDLE_PX,HANDLE_PX);
+      mctx.fill(); mctx.stroke();
+    }
+    mctx.restore();
+  }
+
+  function renderMain(){
+    mctx.clearRect(0,0,IMG_W,IMG_H);
+    mctx.drawImage(sourceCanvas,0,0);
+    drawAnnotations(mctx,sourceCanvas,0,0,null);
+    drawSelectionOverlay();
+  }
+
+  /* --- result + preview --- */
+  function buildResultCanvas(){
+    var c=crop||{x:0,y:0,w:IMG_W,h:IMG_H};
+    var out=document.createElement("canvas");
+    out.width=Math.max(1,Math.round(c.w));
+    out.height=Math.max(1,Math.round(c.h));
+    var octx=out.getContext("2d");
+    octx.drawImage(sourceCanvas,c.x,c.y,c.w,c.h,0,0,out.width,out.height);
+    // Annotations clipped to the crop, translated into crop space.
+    var scaleX=out.width/c.w, scaleY=out.height/c.h;
+    octx.save();
+    octx.beginPath(); octx.rect(0,0,out.width,out.height); octx.clip();
+    octx.scale(scaleX,scaleY);
+    octx.translate(-c.x,-c.y);
+    annotations.forEach(function(a){ if(a.type==="blur")drawAnnotation(octx,a,sourceCanvas); });
+    annotations.forEach(function(a){ if(a.type!=="blur")drawAnnotation(octx,a,out); });
+    octx.restore();
+    return out;
+  }
+
+  function renderPreview(){
+    var result=buildResultCanvas();
+    var vw=previewCanvas.width, vh=previewCanvas.height;
+    var t=previewTransform(result.width,result.height,vw,vh,zoom);
+    var pan=clampPan(panX,panY,t.dw,t.dh,vw,vh);
+    panX=pan.x; panY=pan.y;
+    pctx.fillStyle="#0d1014"; pctx.fillRect(0,0,vw,vh);
+    pctx.drawImage(result,t.dx+panX,t.dy+panY,t.dw,t.dh);
+    if(!crop){
+      pctx.fillStyle="rgba(10,12,15,0.55)"; pctx.fillRect(0,0,vw,vh);
+      pctx.fillStyle="#e8e4da"; pctx.font="600 20px Fraunces, Georgia, serif";
+      pctx.textAlign="center";
+      pctx.fillText("Full image — drag a crop region above",vw/2,vh/2);
+      pctx.textAlign="left";
+    }
+  }
+
+  function renderAll(){ renderMain(); renderPreview(); renderAnnList(); updateReadout(); }
+
+  function updateReadout(){
+    var el=$("sizeReadout");
+    if(!crop){ el.textContent="No crop selected yet."; return; }
+    el.innerHTML="Crop: <b>"+Math.round(crop.w)+" × "+Math.round(crop.h)+" px</b> · "+annotations.length+" annotation"+(annotations.length===1?"":"s");
+    $("downloadBtn").disabled=false;
+    $("copyBtn").disabled=false;
+  }
+
+  function renderAnnList(){
+    var list=$("annList");
+    list.innerHTML="";
+    $("annEmpty").style.display=annotations.length===0?"block":"none";
+    var colors={arrow:BRASS,rect:RED,highlight:"rgba(210,162,76,0.45)",text:BRASS,blur:"#9aa3b2"};
+    annotations.forEach(function(a,i){
+      var li=document.createElement("li");
+      var sw=document.createElement("span");
+      sw.className="swatch"; sw.style.background=colors[a.type]||BRASS;
+      li.appendChild(sw);
+      var d=document.createElement("span");
+      d.className="desc";
+      var b=document.createElement("b"); b.textContent=a.type.charAt(0).toUpperCase()+a.type.slice(1);
+      d.appendChild(b); d.appendChild(document.createTextNode(" — "+annotationSummary(a).replace(/^[A-Za-z]+ — /,"")));
+      li.appendChild(d);
+      var del=document.createElement("button");
+      del.type="button"; del.textContent="×"; del.setAttribute("aria-label","Delete annotation "+(i+1));
+      del.addEventListener("click",function(){
+        annotations.splice(i,1);
+        renderAll();
+        setStatus("Annotation removed.","mut");
+      });
+      li.appendChild(del);
+      list.appendChild(li);
+    });
+  }
+
+  /* --- main canvas pointer handling --- */
+  function handleForPoint(p){
+    if(!crop)return null;
+    var tol=HANDLE_PX*(IMG_W/mainCanvas.getBoundingClientRect().width)+4;
+    return hitHandle(crop,p.x,p.y,tol);
+  }
+
+  mainCanvas.addEventListener("pointerdown",function(e){
+    e.preventDefault();
+    var p=toImageCoords(mainCanvas,e);
+    mainCanvas.setPointerCapture(e.pointerId);
+    if(tool==="select"){
+      var h=handleForPoint(p);
+      if(h){ drag={mode:"resize",handle:h}; return; }
+      if(crop&&pointInRect(crop,p.x,p.y)){
+        drag={mode:"move",startX:p.x,startY:p.y,orig:{x:crop.x,y:crop.y,w:crop.w,h:crop.h}};
+        return;
+      }
+      drag={mode:"new",startX:p.x,startY:p.y};
+    }else if(tool==="text"){
+      drag={mode:"text",startX:p.x,startY:p.y,moved:false};
+    }else{
+      drag={mode:"draw",startX:p.x,startY:p.y,curX:p.x,curY:p.y};
+    }
+  });
+
+  mainCanvas.addEventListener("pointermove",function(e){
+    if(!drag)return;
+    var p=toImageCoords(mainCanvas,e);
+    if(drag.mode==="new"){
+      crop=clampRectToBounds(clampRectToRatio(normalizeRect(drag.startX,drag.startY,p.x,p.y),ratio),IMG_W,IMG_H);
+    }else if(drag.mode==="resize"){
+      crop=resizeSelection(crop,drag.handle,p.x,p.y,ratio,IMG_W,IMG_H);
+    }else if(drag.mode==="move"){
+      var dx=p.x-drag.startX, dy=p.y-drag.startY;
+      crop=clampRectToBounds({x:drag.orig.x+dx,y:drag.orig.y+dy,w:drag.orig.w,h:drag.orig.h},IMG_W,IMG_H);
+    }else if(drag.mode==="draw"){
+      drag.curX=p.x; drag.curY=p.y;
+      // Live preview of the in-progress annotation
+      renderMain();
+      var tmp=normalizeRect(drag.startX,drag.startY,p.x,p.y,1);
+      var ghost={type:tool,x:tmp.x,y:tmp.y,w:tmp.w,h:tmp.h};
+      if(tool==="arrow")ghost={type:"arrow",x:drag.startX,y:drag.startY,w:p.x-drag.startX,h:p.y-drag.startY};
+      drawAnnotation(mctx,ghost,sourceCanvas);
+      renderPreview();
+      return;
+    }else if(drag.mode==="text"){
+      if(Math.abs(p.x-drag.startX)+Math.abs(p.y-drag.startY)>6)drag.moved=true;
+    }
+    renderAll();
+  });
+
+  mainCanvas.addEventListener("pointerup",function(e){
+    if(!drag)return;
+    var p=toImageCoords(mainCanvas,e);
+    if(drag.mode==="draw"){
+      var a;
+      if(tool==="arrow"){
+        a={type:"arrow",x:drag.startX,y:drag.startY,w:p.x-drag.startX,h:p.y-drag.startY};
+      }else{
+        var r=normalizeRect(drag.startX,drag.startY,p.x,p.y,1);
+        a={type:tool,x:r.x,y:r.y,w:r.w,h:r.h};
+      }
+      var err=validateAnnotation(a);
+      if(err){ setStatus(err,"bad"); }
+      else{ annotations.push(a); setStatus("Annotation added — "+annotations.length+" total.","ok"); }
+    }else if(drag.mode==="text"&&!drag.moved){
+      var label=window.prompt("Text label:","");
+      if(label&&label.trim()){
+        annotations.push({type:"text",x:p.x,y:p.y,w:0,h:0,text:label.trim()});
+        setStatus("Text annotation added.","ok");
+      }
+    }else if(drag.mode==="new"&&crop){
+      setStatus("Crop selected — "+Math.round(crop.w)+" × "+Math.round(crop.h)+" px. Adjust it, annotate, then download.","ok");
+    }
+    drag=null;
+    renderAll();
+  });
+
+  /* --- preview pan --- */
+  var panDrag=null;
+  previewCanvas.addEventListener("pointerdown",function(e){
+    if(zoom<=1)return;
+    e.preventDefault();
+    previewCanvas.setPointerCapture(e.pointerId);
+    panDrag={x:e.clientX,y:e.clientY,panX:panX,panY:panY};
+    previewCanvas.classList.add("panning");
+  });
+  previewCanvas.addEventListener("pointermove",function(e){
+    if(!panDrag)return;
+    var r=previewCanvas.getBoundingClientRect();
+    var sx=previewCanvas.width/r.width, sy=previewCanvas.height/r.height;
+    panX=panDrag.panX+(e.clientX-panDrag.x)*sx;
+    panY=panDrag.panY+(e.clientY-panDrag.y)*sy;
+    renderPreview();
+  });
+  previewCanvas.addEventListener("pointerup",function(){
+    panDrag=null;
+    previewCanvas.classList.remove("panning");
+  });
+
+  /* --- toolbar --- */
+  document.querySelectorAll("[data-tool]").forEach(function(btn){
+    btn.addEventListener("click",function(){
+      tool=btn.getAttribute("data-tool");
+      document.querySelectorAll("[data-tool]").forEach(function(b){b.classList.toggle("active",b===btn);});
+      $("toolHint").textContent=TOOL_HINTS[tool];
+      mainCanvas.style.cursor=tool==="select"?"crosshair":"crosshair";
+    });
+  });
+  document.querySelectorAll("[data-ratio]").forEach(function(btn){
+    btn.addEventListener("click",function(){
+      var v=btn.getAttribute("data-ratio");
+      if(v==="free"){ratio=null;}
+      else{var parts=v.split(":");ratio=parseFloat(parts[0])/parseFloat(parts[1]);}
+      document.querySelectorAll("[data-ratio]").forEach(function(b){b.classList.toggle("active",b===btn);});
+      if(crop&&ratio){
+        crop=clampRectToBounds(clampRectToRatio(crop,ratio),IMG_W,IMG_H);
+        renderAll();
+        setStatus("Aspect ratio set to "+v+" — selection adjusted to match.","ok");
+      }else if(crop){
+        renderAll();
+      }
+    });
+  });
+
+  $("undoBtn").addEventListener("click",function(){
+    if(annotations.length===0){setStatus("Nothing to undo — no annotations yet.","mut");return;}
+    annotations.pop();
+    renderAll();
+    setStatus("Undid the last annotation.","ok");
+  });
+  $("clearAnnBtn").addEventListener("click",function(){
+    if(annotations.length===0){setStatus("No annotations to clear.","mut");return;}
+    if(!window.confirm("Remove all "+annotations.length+" annotation"+(annotations.length>1?"s":"")+"? This can't be undone."))return;
+    annotations=[];
+    renderAll();
+    setStatus("All annotations cleared.","mut");
+  });
+
+  $("zoomRange").addEventListener("input",function(){
+    zoom=parseFloat($("zoomRange").value)||1;
+    $("zoomVal").textContent=zoom.toFixed(2)+"×";
+    $("panHint").textContent=zoom>1?"Drag the preview to pan.":"Drag the preview to pan when zoomed in.";
+    renderPreview();
+  });
+
+  $("downloadBtn").addEventListener("click",function(){
+    var result=buildResultCanvas();
+    var a=document.createElement("a");
+    a.href=result.toDataURL("image/png");
+    a.download="shot-cropper.png";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setStatus("Downloaded shot-cropper.png ("+result.width+" × "+result.height+" px).","ok");
+  });
+
+  $("copyBtn").addEventListener("click",function(){
+    var result=buildResultCanvas();
+    if(!navigator.clipboard||!window.ClipboardItem){
+      setStatus("Clipboard copy isn't available in this browser — use Download PNG instead.","bad");
+      return;
+    }
+    result.toBlob(function(blob){
+      if(!blob){setStatus("Couldn't prepare the image — use Download PNG instead.","bad");return;}
+      navigator.clipboard.write([new ClipboardItem({"image/png":blob})]).then(function(){
+        setStatus("Copied to clipboard.","ok");
+      },function(){
+        setStatus("Clipboard copy was blocked — use Download PNG instead.","bad");
+      });
+    },"image/png");
+  });
+
+  // Default: a sensible crop pre-selected so the preview is useful at once.
+  crop=clampRectToBounds({x:280,y:150,w:640,h:400},IMG_W,IMG_H);
+  $("downloadBtn").disabled=false;
+  $("copyBtn").disabled=false;
+  renderAll();
+  setStatus("A crop is pre-selected — adjust it, add annotations, then download.","mut");
+}
+</script>
+</body>
+</html>

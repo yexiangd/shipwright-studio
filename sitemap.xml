@@ -76,6 +76,11 @@
     <priority>0.7</priority>
   </url>
   <url>
+    <loc>https://shipwright-studio.pages.dev/lab/break-reminder/</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
     <loc>https://shipwright-studio.pages.dev/lab/breakout/</loc>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
@@ -517,6 +522,11 @@
   </url>
   <url>
     <loc>https://shipwright-studio.pages.dev/lab/sharpe-calculator/</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://shipwright-studio.pages.dev/lab/shot-cropper/</loc>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>

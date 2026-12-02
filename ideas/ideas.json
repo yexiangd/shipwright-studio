@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-01",
+  "updated": "2026-12-02",
   "ideas": [
     {
       "id": "idea-000a",
@@ -909,7 +909,9 @@
       "tagline": "Capture, crop, annotate — the extension concept.",
       "priority": 36,
       "effort": "M",
-      "status": "todo"
+      "status": "done",
+      "url": "/lab/shot-cropper/",
+      "shipped": "2026-12-02"
     },
     {
       "id": "idea-075",
@@ -919,7 +921,9 @@
       "tagline": "Gentle nudges to stand up — concept and timer demo.",
       "priority": 34,
       "effort": "S",
-      "status": "todo"
+      "status": "done",
+      "url": "/lab/break-reminder/",
+      "shipped": "2026-12-02"
     },
     {
       "id": "idea-076",
